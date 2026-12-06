@@ -9,6 +9,7 @@ public import EvenWrong.Basic
 public import EvenWrong.Combinatorics.PolyominoCover
 public import EvenWrong.Computability.ProbEval
 public import EvenWrong.Demo
+public import EvenWrong.Geometry.ContinuousY
 public import EvenWrong.Geometry.SatellitePacking
 public import EvenWrong.Games.BraessWithTolls
 public import EvenWrong.Games.Minesweeper
