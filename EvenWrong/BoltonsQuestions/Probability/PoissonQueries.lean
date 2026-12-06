@@ -79,10 +79,13 @@ inductive Sample where
 abbrev sampleSpec : OracleSpec Sample := fun _ => ℕ
 
 /-- The intended distributions of the samples. -/
-noncomputable instance : IsProbabilitySpec sampleSpec where
-  toPMF
-  | .poisson mean => (poissonMeasure mean).toPMF
-  | .binomial n p => (binomial n p).toPMF
+noncomputable instance : OracleSpec.AnswerMeasure sampleSpec where
+  toMeasure
+  | .poisson mean => poissonMeasure mean
+  | .binomial n p => binomial n p
+  isProbabilityMeasure
+  | .poisson _ => inferInstance
+  | .binomial _ _ => inferInstance
 
 /-! ## The structure -/
 
@@ -147,7 +150,8 @@ counts of a true Poisson process. -/
 theorem probOutput_run_eq {Ω : Type*} [MeasurableSpace Ω] {rate : ℝ≥0} {N : Set E → Ω → ℕ}
     {P : Measure Ω} [IsProbabilityMeasure P] (hN : IsPoissonCounts rate N P)
     (qs : List (Finset E)) (l : List ℕ) :
-    Pr[= l | run rate (qs.map polygon)] = P {ω | (qs.map fun q => N (polygon q) ω) = l} := by
+    Pr{let z ← run rate (qs.map polygon)}[z = l] =
+      P {ω | (qs.map fun q => N (polygon q) ω) = l} := by
   sorry
 
 /-! ## Cost of the structure -/

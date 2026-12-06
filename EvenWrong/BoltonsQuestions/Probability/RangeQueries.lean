@@ -60,12 +60,12 @@ open scoped ENNReal NNReal
 
 /-- A computation flipping fair coins gives each outcome a dyadic probability. -/
 theorem probOutput_coin_dyadic {α : Type} (oa : OracleComp coinSpec α) (x : α) :
-    ∃ m k : ℕ, Pr[= x | oa] = m / 2 ^ k := by
+    ∃ m k : ℕ, Pr{let z ← oa}[z = x] = m / 2 ^ k := by
   sorry
 
 /-- So no computation flipping fair coins samples a non-dyadic probability. -/
 theorem probOutput_coin_ne {α : Type} {p : ℝ≥0∞} (hp : ∀ m k : ℕ, p ≠ m / 2 ^ k)
-    (oa : OracleComp coinSpec α) (x : α) : Pr[= x | oa] ≠ p := by
+    (oa : OracleComp coinSpec α) (x : α) : Pr{let z ← oa}[z = x] ≠ p := by
   obtain ⟨m, k, h⟩ := probOutput_coin_dyadic oa x
   rw [h]
   exact (hp m k).symm
@@ -94,12 +94,12 @@ def runFor (M : OracleMachine coinSpec Unit Bool) (k : ℕ) : OracleComp coinSpe
 
 /-- The probability that the machine eventually halts with `b`. -/
 noncomputable def outputProb (M : OracleMachine coinSpec Unit Bool) (b : Bool) : ℝ≥0∞ :=
-  ⨆ k, Pr[= some b | runFor M k]
+  ⨆ k, Pr{let z ← runFor M k}[z = some b]
 
 /-- The expected number of flips, as the sum over `k` of the probability that more than `k` flips
 are needed. -/
 noncomputable def expectedFlips (M : OracleMachine coinSpec Unit Bool) : ℝ≥0∞ :=
-  ∑' k, Pr[= none | runFor M k]
+  ∑' k, Pr{let z ← runFor M k}[z = none]
 
 /-- Compare fair bits to the binary expansion of `p`, stopping at the first difference. -/
 theorem exists_machine_outputProb_eq (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) :
@@ -119,8 +119,9 @@ theorem gaussian_interval_computable :
 abbrev bernoulliSpec : OracleSpec unitInterval := unitInterval →ₒ Bool
 
 /-- The intended distributions of the biased coins. -/
-noncomputable instance : IsProbabilitySpec bernoulliSpec where
-  toPMF p := (bernoulliMeasure true false p).toPMF
+noncomputable instance : OracleSpec.AnswerMeasure bernoulliSpec where
+  toMeasure p := bernoulliMeasure true false p
+  isProbabilityMeasure _ := inferInstance
 
 /-- The conditional probability of the next range, given that the value lies in `J`. -/
 noncomputable def rangeProb (ν : Measure ℝ) (J I : Set ℝ) : unitInterval :=
@@ -138,7 +139,7 @@ open Classical in
 /-- **Correctness.** Lazy answers have the same joint law as answers from a single sample. -/
 theorem probOutput_rangeQueries (ν : Measure ℝ) [IsProbabilityMeasure ν] (Is : List (Set ℝ))
     (hI : ∀ I ∈ Is, MeasurableSet I) (l : List Bool) :
-    Pr[= l | (Is.mapM (rangeQuery ν)).run' Set.univ] =
+    Pr{let z ← (Is.mapM (rangeQuery ν)).run' Set.univ}[z = l] =
       ν {x | Is.map (fun I => decide (x ∈ I)) = l} := by
   sorry
 
@@ -174,7 +175,7 @@ noncomputable def brownianQuery {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
 theorem probOutput_brownianQueries {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (B : ℝ≥0 → Ω → ℝ) (hB : IsPreBrownianReal B P)
     (qs : List RangeQuery) (l : List Bool) :
-    Pr[= l | (qs.mapM (brownianQuery P B)).run' []] = P {ω | qs.map (answer B ω) = l} := by
+    Pr{let z ← (qs.mapM (brownianQuery P B)).run' []}[z = l] = P {ω | qs.map (answer B ω) = l} := by
   sorry
 
 /-- The probabilities of finite sets of answers from a Wiener process are uniformly computable, and
