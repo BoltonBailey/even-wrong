@@ -11,6 +11,7 @@ public import EvenWrong.Computability.ProbEval
 public import EvenWrong.Demo
 public import EvenWrong.Geometry.SatellitePacking
 public import EvenWrong.Games.BraessWithTolls
+public import EvenWrong.Games.MazeGame
 public import EvenWrong.Games.Minesweeper
 public import EvenWrong.Games.ProblemFourteen
 public import EvenWrong.Games.StrategicSettings
