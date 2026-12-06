@@ -53,7 +53,7 @@ structure ProbEval (α : Type) where
   bound_correct_le : 1/2 < bound_correct
   /-- The soundness condition:
   the probability that `comp` does not return `val` is at most `bound`. -/
-  soundness : bound_correct ≤ Pr[= val | comp]
+  soundness : bound_correct ≤ Pr{let x ← comp}[x = val]
 
 
 /--
