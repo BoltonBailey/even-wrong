@@ -25,7 +25,7 @@ See also Hamkins and Leonessa, *Infinite Hex is a draw*.
 namespace ContinuousY
 
 /-- The triangular board, in barycentric coordinates. -/
-abbrev triangle : Set (Fin 3 → ℝ) := stdSimplex ℝ (Fin 3)
+abbrev triangle : Set (Fin 3 → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1}
 
 /-- The side of the board opposite vertex `i`. -/
 def side (i : Fin 3) : Set (Fin 3 → ℝ) :=
