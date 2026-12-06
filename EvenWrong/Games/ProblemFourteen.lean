@@ -205,19 +205,19 @@ noncomputable def phiBar (K c : ℝ) (r b : ℕ) : ℝ :=
 /-- Evaluation of `phiBar` in the far field (`D ≤ 0`). -/
 theorem phiBar_far {K c : ℝ} {r b : ℕ}
     (h : (r : ℝ) + c * Real.sqrt r - b ≤ 0) : phiBar K c r b = 0 := by
-  unfold phiBar; rw [if_pos h]
+  unfold phiBar; rw [ite_eq_left h]
 
 /-- Evaluation of `phiBar` in the bulk (`D > 0`, below the diagonal `b < r`). -/
 theorem phiBar_bulk {K c : ℝ} {r b : ℕ}
     (h1 : ¬ (r : ℝ) + c * Real.sqrt r - b ≤ 0) (h2 : ¬ (r : ℝ) ≤ b) :
     phiBar K c r b = ((r : ℝ) - b) + (c ^ 2 / K) * Real.sqrt r := by
-  unfold phiBar; rw [if_neg h1, if_neg h2]
+  unfold phiBar; rw [ite_eq_right h1, ite_eq_right h2]
 
 /-- Evaluation of `phiBar` in the layer (`D > 0`, above the diagonal `r ≤ b`). -/
 theorem phiBar_layer {K c : ℝ} {r b : ℕ}
     (h1 : ¬ (r : ℝ) + c * Real.sqrt r - b ≤ 0) (h2 : (r : ℝ) ≤ b) :
     phiBar K c r b = ((r : ℝ) + c * Real.sqrt r - b) ^ 2 / (K * Real.sqrt r) := by
-  unfold phiBar; rw [if_neg h1, if_pos h2]
+  unfold phiBar; rw [ite_eq_right h1, ite_eq_left h2]
 
 /-! ## The general supersolution theorem
 
@@ -337,7 +337,7 @@ theorem phiBar_ss_far_of {K c : ℝ} (hK1 : 1 ≤ K) (hc1 : 1 ≤ c) (hcK1 : 1 �
         nlinarith [hfar', mul_nonneg hc0 (by linarith [ht1] : (0:ℝ) ≤ Real.sqrt ((r:ℝ)+1) - 1)]
       have hBval : phiBar K c (r + 1) b
           = (↑(r + 1) + c * Real.sqrt ↑(r + 1) - ↑b) ^ 2 / (K * Real.sqrt ↑(r + 1)) := by
-        unfold phiBar; rw [if_neg hBfar, if_pos hlay]
+        unfold phiBar; rw [ite_eq_right hBfar, ite_eq_left hlay]
       have hD0 : (0 : ℝ) < ↑r + 1 + c * Real.sqrt ((r : ℝ) + 1) - ↑b := by
         have := not_le.mp hBfar; push_cast at this; linarith
       rw [hBval]; push_cast
