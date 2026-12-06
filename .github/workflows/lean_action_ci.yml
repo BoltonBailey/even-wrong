@@ -2,8 +2,15 @@ name: Lean Action CI
 
 on:
   push:
+    branches:
+      - master
   pull_request:
   workflow_dispatch:
+
+# Cancel an in-progress run when a newer commit is pushed to the same branch or PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -18,4 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
-      - uses: leanprover-community/docgen-action@v1
+      # Pinned to the version used by the last green master run (2026-08-18);
+      # docs builds with later versions have been running out of memory.
+      - uses: leanprover-community/docgen-action@10db47458f91456d87804787d3dfcd914b9a19e3 # 2026-06-07
