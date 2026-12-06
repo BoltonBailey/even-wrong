@@ -64,8 +64,8 @@ def TournamentGame.Cyclic (n : ℕ) : TournamentGame (Fin (2 * n + 1)) where
     sorry
 
 theorem TournamentGame.cyclic_UniqueNashEquilibrium (n : ℕ) (p : Fin 2) :
-    TournamentGame.UniqueNashEquilibrium (TournamentGame.Cyclic n) p =
-    PMF.uniformOfFinset (α := Fin (2 * n + 1)) (.univ) (univ_nonempty) := by
+    (TournamentGame.UniqueNashEquilibrium (TournamentGame.Cyclic n) p).toMeasure =
+    MeasureTheory.Measure.uniformOfFinset (α := Fin (2 * n + 1)) .univ := by
   sorry
 
 def TournamentGame.multiphase
