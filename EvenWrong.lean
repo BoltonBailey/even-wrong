@@ -7,6 +7,7 @@ module
 
 public import EvenWrong.Basic
 public import EvenWrong.Combinatorics.PolyominoCover
+public import EvenWrong.Computability.PrimalityTest
 public import EvenWrong.Computability.ProbEval
 public import EvenWrong.Demo
 public import EvenWrong.Geometry.SatellitePacking
