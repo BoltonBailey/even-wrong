@@ -6,7 +6,7 @@ Authors: Bolton Bailey
 module
 
 public import Mathlib
-public import EvenWrong.Computability.MetricQueries
+public import EvenWrong.BoltonsQuestions.Computability.MetricQueries
 
 /-! # Random distances satisfying the triangle inequality
 
