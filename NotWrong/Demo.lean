@@ -8,7 +8,7 @@ module
 /-!
 # NotWrong.Demo
 
-Solutions to the challenges in `EvenWrong.Demo`.
+Solutions to the challenges in `EvenWrong.BoltonsQuestions.Demo`.
 
 Each solved theorem is declared under the **same fully-qualified name** as its
 challenge (`EvenWrong.Demo.*`) so that `comparator` can match the two

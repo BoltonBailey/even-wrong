@@ -6,7 +6,7 @@ Authors: Bolton Bailey
 module
 
 /-!
-# EvenWrong.Demo
+# EvenWrong.BoltonsQuestions.Demo
 
 Example *challenges*. Every theorem in this module is stated with a `sorry`
 proof. A challenge is "solved" when `NotWrong` contains a theorem with an
