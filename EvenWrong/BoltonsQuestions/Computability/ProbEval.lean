@@ -7,7 +7,7 @@ module
 
 public import Mathlib
 public import VCVio.OracleComp.ProbComp
-public import EvenWrong.Games.Minesweeper
+public import EvenWrong.BoltonsQuestions.Games.Minesweeper
 
 /-!
 

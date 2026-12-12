@@ -6,7 +6,7 @@ Authors: Bolton Bailey
 module
 
 /-!
-# EvenWrong.Basic
+# EvenWrong.BoltonsQuestions.Basic
 
 Root documentation module for the `EvenWrong` library.
 
@@ -25,10 +25,13 @@ repository `README.md` for the full workflow.
 
 ## Organization
 
-Challenges are filed by subject: `EvenWrong.Combinatorics.*`, `EvenWrong.Computability.*`
-and `EvenWrong.Games.*`. `Games` collects both multi-player strategic settings and the
-equity of single-player games under optimal play. Only this module and `EvenWrong.Demo`
-live at the root.
+`EvenWrong` is split by the kind of question being asked:
+
+* `EvenWrong.BoltonsQuestions.*` — questions Bolton has personally had, filed by subject:
+  `Combinatorics`, `Computability`, `Games`, `Geometry` and `Probability`. `Games` collects
+  both multi-player strategic settings and the equity of single-player games under optimal
+  play. Only this module and `EvenWrong.BoltonsQuestions.Demo` live at the root of this folder.
+* `EvenWrong.Tactics.*` — faster implementations of existing tactics.
 -/
 
 @[expose] public section

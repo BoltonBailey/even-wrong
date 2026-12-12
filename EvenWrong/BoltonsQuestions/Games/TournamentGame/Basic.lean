@@ -6,7 +6,7 @@ Authors: Bolton Bailey
 module
 
 public import Mathlib
-public import EvenWrong.Games.StrategicSettings
+public import EvenWrong.BoltonsQuestions.Games.StrategicSettings
 
 @[expose] public section
 

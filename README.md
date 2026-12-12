@@ -11,12 +11,14 @@ In this repository, we draw the line against allowing statements that are "not e
 ## Structure
 
 - [`EvenWrong/`](EvenWrong/) — a human-driven (but in practice mostly AI-written) library of mathematical statements and definitions
+  - [`EvenWrong/BoltonsQuestions/`](EvenWrong/BoltonsQuestions/) — questions Bolton has personally had
+  - [`EvenWrong/Tactics/`](EvenWrong/Tactics/) — faster implementations of tactics
 - [`NotWrong/`](NotWrong/) — a mostly-AI library of solutions.
 - comparator/ -      comparator configs describing solutions
 - scripts/  -        metric + check scripts used by CI
 
 Both libraries are organized by topic. A solution module mirrors the path of the challenge
-it solves, so [`EvenWrong/Games/ProblemFourteen.lean`](EvenWrong/Games/ProblemFourteen.lean)
+it solves (without the `BoltonsQuestions/` level), so [`EvenWrong/BoltonsQuestions/Games/ProblemFourteen.lean`](EvenWrong/BoltonsQuestions/Games/ProblemFourteen.lean)
 is answered by [`NotWrong/Games/ProblemFourteen.lean`](NotWrong/Games/ProblemFourteen.lean).
 
 `Basic.lean` (library documentation) and `Demo.lean` (worked example of the
