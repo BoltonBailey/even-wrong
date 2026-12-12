@@ -28,3 +28,14 @@ We then have a general metaprogramming framework that
 ## Autoresearch/Performal improvement
 
 One interesting concept here is that once we have the framework in place with a good specification of what type the decision procedure needs to be, we can have LLMs automatically try to improve the procedures by replacing them with procedures that are proven correct and which empirically run faster.
+## Current implementation
+
+The tactic is called `fo_decide`.
+
+* [`DecisionProcedure.lean`](DecisionProcedure.lean): the specification. A `FODecide.DecisionProcedure L M` is a function `L.Sentence → Option Bool` together with a proof that every verdict it gives is correct in `M` (`none` means "gave up").
+* [`Finite.lean`](Finite.lean): the first decision procedure, brute-force evaluation for finite structures.
+* [`Attr.lean`](Attr.lean): the attributes `@[fo_decision_procedure]` (register a procedure) and `@[fo_interp]` (say how a symbol of the language is written in Lean, e.g. `funMap Func.add ![a, b] = a + b`).
+* [`Tactic.lean`](Tactic.lean): the `fo_decide` tactic. It reifies the goal into a `Sentence`, proving equivalence connective by connective (no `simp`), then checks `dp.run φ = some true` with `decide +kernel`. `fo_decide using dp` picks a specific procedure.
+* [`Examples/FinThree.lean`](Examples/FinThree.lean): a worked example, the language of ordered rings on `Fin 3`.
+
+Not done yet: decision procedures for infinite structures (e.g. dense linear orders, Presburger arithmetic), reverting local variables automatically, and a `native_decide` option for running the procedure.
