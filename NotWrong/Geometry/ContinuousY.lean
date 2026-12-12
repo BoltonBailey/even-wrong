@@ -10,8 +10,9 @@ public import Mathlib
 /-!
 # NotWrong.Geometry.ContinuousY
 
-Progress towards `ContinuousY.exists_not_hasY` from `EvenWrong.Geometry.ContinuousY`, which is
-not yet solved here, so this module has no comparator config.
+Progress towards `ContinuousY.exists_not_hasY` from
+`EvenWrong.BoltonsQuestions.Geometry.ContinuousY`, which is not yet solved here, so this module
+has no comparator config.
 
 The intended argument: the triples of paths have continuum cardinality, so transfinite induction
 diagonalizes against all of them. Concretely, a Bernstein set meets every uncountable closed set, as
@@ -22,7 +23,7 @@ Bernstein set has no nonconstant monochromatic path, and so no `Y`
 The missing step is the existence of a Bernstein set, which Mathlib does not have.
 
 This module does not import `EvenWrong`; the definitions are re-declared verbatim from
-`EvenWrong.Geometry.ContinuousY`.
+`EvenWrong.BoltonsQuestions.Geometry.ContinuousY`.
 -/
 
 @[expose] public section
