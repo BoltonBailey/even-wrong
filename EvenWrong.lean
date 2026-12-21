@@ -22,4 +22,7 @@ public import EvenWrong.Tactics.DecidableTheories
 public import EvenWrong.Tactics.DecisionProcedure
 public import EvenWrong.Tactics.Examples.FinThree
 public import EvenWrong.Tactics.Finite
+public import EvenWrong.Tactics.Languages
+public import EvenWrong.Tactics.SetDecisionProcedure
 public import EvenWrong.Tactics.Tactic
+public import EvenWrong.Tactics.Undecidable
