@@ -6,6 +6,7 @@ Authors: Bolton Bailey
 module
 
 public import Mathlib
+public import VCVio.OracleComp.Coercions.Add.Basic
 public import VCVio.OracleComp.EvalDist
 public import VCVio.OracleComp.SimSemantics.StateT.Basic
 
@@ -26,9 +27,7 @@ the structure has to at least be able to sample a univariate Poisson distributio
 Awkwardly, if the first query has unit area (so Poisson with mean 1),
 the probabilities are not rational numbers.
 So to make this possible, we formalize the structure as having access to the ability
-to generically query poisson random variables on rational means.
-
-TODO: currently seems the AI formalized binomial, but should allow any uniform die roll.
+to generically query poisson random variables on rational means, along with any uniform die roll.
 
 An approach to this would be the following:
 
@@ -43,7 +42,8 @@ An approach to this would be the following:
 
 The main **Question**s this file was designed to answer are:
 
-1. Can we make the above precise, in terms of the vcvio query model, and how the polygons are subdivided and tracked.
+1. Can we make the above precise, in terms of the vcvio query model, and how the polygons are
+  subdivided and tracked.
 2. In what senses is this optimal?
 
 TODOs include checking the AI has done this right
@@ -57,35 +57,56 @@ TODOs include checking the AI has done this right
 namespace PoissonQueries
 
 open MeasureTheory ProbabilityTheory OracleSpec OracleComp
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal NNRat
 
 /-- The plane. -/
 abbrev E := EuclideanSpace ℝ (Fin 2)
 
-/-- A convex polygon, given by its vertices. -/
-def polygon (vertices : Finset E) : Set E :=
-  convexHull ℝ (vertices : Set E)
+/-- Embed a rational point into the plane. -/
+noncomputable def toE (v : Fin 2 → ℚ) : E :=
+  WithLp.toLp 2 fun i => (v i : ℝ)
+
+/-- A convex polygon with rational vertices. -/
+noncomputable def polygon (vertices : Finset (Fin 2 → ℚ)) : Set E :=
+  convexHull ℝ (toE '' (vertices : Set (Fin 2 → ℚ)))
 
 /-! ## Sampling oracles -/
 
-/-- The counts the structure may sample. -/
-inductive Sample where
-  /-- A Poisson count of the given mean. -/
-  | poisson (mean : ℝ≥0) : Sample
-  /-- The number of `n` points falling in a part of area fraction `p`. -/
-  | binomial (n : ℕ) (p : unitInterval) : Sample
+/-- An oracle for sampling a Poisson distribution of a given rational mean. -/
+abbrev poissonSpec : OracleSpec ℚ≥0 := ℚ≥0 →ₒ ℕ
 
-/-- Each sample is a count. -/
-abbrev sampleSpec : OracleSpec Sample := fun _ => ℕ
+/-- The intended distributions of the Poisson samples. -/
+noncomputable instance : OracleSpec.AnswerMeasure poissonSpec where
+  toMeasure mean := poissonMeasure (mean : ℝ≥0)
+  isProbabilityMeasure _ := inferInstance
 
-/-- The intended distributions of the samples. -/
-noncomputable instance : OracleSpec.AnswerMeasure sampleSpec where
-  toMeasure
-  | .poisson mean => poissonMeasure mean
-  | .binomial n p => binomial n p
-  isProbabilityMeasure
-  | .poisson _ => inferInstance
-  | .binomial _ _ => inferInstance
+/-- The sampling oracles: any uniform die roll (`unifSpec`), plus Poisson draws on rational
+means. -/
+abbrev sampleSpec := unifSpec + poissonSpec
+
+/-- Sample a Bernoulli trial of rational probability `p ∈ [0, 1]` using a single uniform die
+roll. -/
+def sampleBernoulli (p : ℚ) : OracleComp unifSpec Bool := do
+  let r ← unifSpec.query (p.den - 1)
+  pure (decide ((r : ℕ) < p.num.toNat))
+
+/-- Sample `Binomial(n, p)` for a rational probability `p ∈ [0, 1]` using `n` uniform die
+rolls. -/
+def sampleBinomial : ℕ → ℚ → OracleComp unifSpec ℕ
+  | 0, _ => pure 0
+  | n + 1, p => do
+    let b ← sampleBernoulli p
+    let k ← sampleBinomial n p
+    pure (if b then k + 1 else k)
+
+/-- The rational value of a real number, or `0` if it is irrational. -/
+noncomputable def realToRat (x : ℝ) : ℚ :=
+  open Classical in if h : ∃ q : ℚ, (q : ℝ) = x then h.choose else 0
+
+/-- The nonnegative rational value of an extended nonnegative real, or `0` if it is not a
+nonnegative rational. -/
+noncomputable def ennrealToNNRat (x : ℝ≥0∞) : ℚ≥0 :=
+  open Classical in if h : ∃ q : ℚ≥0, ((q : ℝ≥0) : ℝ≥0∞) = x then h.choose else 0
 
 /-! ## The structure -/
 
@@ -101,8 +122,8 @@ abbrev State := List Cell
 
 /-- Split a cell along the query `Q`: the new cells and the count falling inside `Q`. -/
 noncomputable def splitCell (Q : Set E) (c : Cell) : OracleComp sampleSpec (List Cell × ℕ) := do
-  let p := Set.projIcc 0 1 zero_le_one (volume.real (c.region ∩ Q) / volume.real c.region)
-  let k ← sampleSpec.query (.binomial c.count p)
+  let p := realToRat (volume.real (c.region ∩ Q) / volume.real c.region)
+  let k ← liftComp (sampleBinomial c.count p) sampleSpec
   pure ([⟨c.region ∩ Q, k⟩, ⟨c.region \ Q, c.count - k⟩], k)
 
 /-- Split every cell along the query `Q`: the new cells and the count falling inside `Q`. -/
@@ -117,16 +138,17 @@ noncomputable def splitAll (Q : Set E) : State → OracleComp sampleSpec (State 
 def outside (Q : Set E) (σ : State) : Set E :=
   Q \ ⋃ c ∈ σ, c.region
 
-/-- Answer a query in a process of intensity `rate`, returning the count inside `Q`. -/
-noncomputable def query (rate : ℝ≥0) (Q : Set E) : StateT State (OracleComp sampleSpec) ℕ := do
+/-- Answer a query in a process of rational intensity `rate`, returning the count inside `Q`. -/
+noncomputable def query (rate : ℚ≥0) (Q : Set E) : StateT State (OracleComp sampleSpec) ℕ := do
   let σ ← get
   let a ← splitAll Q σ
-  let k ← sampleSpec.query (.poisson (rate * (volume (outside Q σ)).toNNReal))
+  let k : ℕ ← liftComp (poissonSpec.query (rate * ennrealToNNRat (volume (outside Q σ))) :
+    OracleComp poissonSpec ℕ) sampleSpec
   set (⟨outside Q σ, k⟩ :: a.1)
   pure (a.2 + k)
 
 /-- Answer a list of queries in turn, starting from the empty state. -/
-noncomputable def run (rate : ℝ≥0) (Qs : List (Set E)) : OracleComp sampleSpec (List ℕ) :=
+noncomputable def run (rate : ℚ≥0) (Qs : List (Set E)) : OracleComp sampleSpec (List ℕ) :=
   (Qs.mapM (query rate)).run' []
 
 /-! ## Correctness -/
@@ -145,11 +167,11 @@ structure IsPoissonCounts {Ω : Type*} [MeasurableSpace Ω] (rate : ℝ≥0) (N 
   add : ∀ A B, MeasurableSet A → MeasurableSet B → volume A ≠ ∞ → volume B ≠ ∞ → Disjoint A B →
     ∀ᵐ ω ∂P, N (A ∪ B) ω = N A ω + N B ω
 
-/-- **Correctness.** The structure's answers to any list of polygons have the same joint law as the
-counts of a true Poisson process. -/
-theorem probOutput_run_eq {Ω : Type*} [MeasurableSpace Ω] {rate : ℝ≥0} {N : Set E → Ω → ℕ}
-    {P : Measure Ω} [IsProbabilityMeasure P] (hN : IsPoissonCounts rate N P)
-    (qs : List (Finset E)) (l : List ℕ) :
+/-- **Correctness.** The structure's answers to any list of rational polygons have the same joint
+law as the counts of a true Poisson process. -/
+theorem probOutput_run_eq {Ω : Type*} [MeasurableSpace Ω] {rate : ℚ≥0} {N : Set E → Ω → ℕ}
+    {P : Measure Ω} [IsProbabilityMeasure P] (hN : IsPoissonCounts (rate : ℝ≥0) N P)
+    (qs : List (Finset (Fin 2 → ℚ))) (l : List ℕ) :
     Pr{let z ← run rate (qs.map polygon)}[z = l] =
       P {ω | (qs.map fun q => N (polygon q) ω) = l} := by
   sorry
@@ -163,25 +185,25 @@ def regionsAfter : List (Set E) → List (Set E) → List (Set E)
     regionsAfter Qs ((Q \ ⋃ r ∈ rs, r) :: rs.flatMap fun r => [r ∩ Q, r \ Q])
 
 /-- The regions of positive area held after answering `qs`. -/
-noncomputable def positiveCells (qs : List (Finset E)) : List (Set E) :=
+noncomputable def positiveCells (qs : List (Finset (Fin 2 → ℚ))) : List (Set E) :=
   open Classical in ((regionsAfter (qs.map polygon) []).filter fun r => 0 < volume r).dedup
 
 /-- The regions are those of the structure's final state, whatever counts were sampled. -/
-theorem map_region_mem_support (rate : ℝ≥0) (qs : List (Finset E)) (σ : State)
+theorem map_region_mem_support (rate : ℚ≥0) (qs : List (Finset (Fin 2 → ℚ))) (σ : State)
     (hσ : σ ∈ support (((qs.map polygon).mapM (query rate)).run [] >>= fun a => pure a.2)) :
     σ.map Cell.region = regionsAfter (qs.map polygon) [] := by
   sorry
 
 /-- `m` lines cut the plane in at most `1 + m + (m choose 2)` parts, and the boundaries of the
 polygons lie on at most as many lines as they have vertices. -/
-theorem positiveCells_length_le (qs : List (Finset E)) :
+theorem positiveCells_length_le (qs : List (Finset (Fin 2 → ℚ))) :
     (positiveCells qs).length ≤
       1 + (qs.map Finset.card).sum + (qs.map Finset.card).sum.choose 2 := by
   sorry
 
 /-- The quadratic bound on the number of regions is tight up to a constant. -/
 theorem exists_many_positiveCells :
-    ∃ c : ℝ, 0 < c ∧ ∀ m : ℕ, ∃ qs : List (Finset E), (qs.map Finset.card).sum = 3 * m ∧
+    ∃ c : ℝ, 0 < c ∧ ∀ m : ℕ, ∃ qs : List (Finset (Fin 2 → ℚ)), (qs.map Finset.card).sum = 3 * m ∧
       c * (m : ℝ) ^ 2 ≤ (positiveCells qs).length := by
   sorry
 
