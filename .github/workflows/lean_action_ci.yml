@@ -17,8 +17,11 @@ permissions:
 
 jobs:
   build:
+    name: Build EvenWrong
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
+        with:
+          build-args: "EvenWrong"
