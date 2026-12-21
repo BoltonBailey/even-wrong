@@ -15,6 +15,17 @@ public import EvenWrong.BoltonsQuestions.Games.ProblemFourteen
 public import EvenWrong.BoltonsQuestions.Games.StrategicSettings
 public import EvenWrong.BoltonsQuestions.Games.TournamentGame.Basic
 public import EvenWrong.BoltonsQuestions.Geometry.ContinuousY
+public import EvenWrong.BoltonsQuestions.Geometry.Rupert
 public import EvenWrong.BoltonsQuestions.Geometry.SatellitePacking
+public import EvenWrong.BoltonsQuestions.Geometry.SquarePacking
 public import EvenWrong.BoltonsQuestions.Probability.SumsOfIID
 public import EvenWrong.BoltonsQuestions.Probability.VonNeumannCoin
+public import EvenWrong.Tactics.Attr
+public import EvenWrong.Tactics.DecidableTheories
+public import EvenWrong.Tactics.DecisionProcedure
+public import EvenWrong.Tactics.Examples.FinThree
+public import EvenWrong.Tactics.Finite
+public import EvenWrong.Tactics.Languages
+public import EvenWrong.Tactics.SetDecisionProcedure
+public import EvenWrong.Tactics.Tactic
+public import EvenWrong.Tactics.Undecidable
