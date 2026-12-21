@@ -8,3 +8,7 @@ module
 public import NotWrong.Basic
 public import NotWrong.Demo
 public import NotWrong.Games.ProblemFourteen
+public import NotWrong.Tactics.DecidableTheories
+public import NotWrong.Tactics.Examples.PresburgerFive
+public import NotWrong.Tactics.Examples.Theories
+public import NotWrong.Tactics.Undecidable
