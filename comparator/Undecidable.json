@@ -1,0 +1,13 @@
+{
+    "challenge_module": "EvenWrong.Tactics.Undecidable",
+    "solution_module": "NotWrong.Tactics.Undecidable",
+    "theorem_names": [
+        "FODecide.Theories.natArith_undecidable",
+        "FODecide.Theories.intRing_undecidable",
+        "FODecide.Theories.intRing_existential_undecidable",
+        "FODecide.Theories.complexExp_undecidable",
+        "FODecide.Theories.realSin_undecidable"
+    ],
+    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+    "enable_nanoda": false
+}
