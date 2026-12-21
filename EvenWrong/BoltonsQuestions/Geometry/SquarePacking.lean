@@ -13,8 +13,8 @@ What is the smallest square containing `n` non-overlapping unit squares? For fix
 first-order question about the reals, so it is in principle solvable by quantifier elimination. In
 particular the optimal side length is always algebraic (`minSide_isAlgebraic`).
 
-The definitions follow `FormalConjectures.Wikipedia.SquarePacking` in `formal_conjectures`, which
-cannot be imported here as it is not a `module`.
+The definitions are adapted from `FormalConjectures.Wikipedia.SquarePacking` in
+`formal_conjectures`.
 
 ## The case `n = 17`
 
@@ -30,35 +30,36 @@ namespace SquarePacking
 /-- The Euclidean plane. -/
 abbrev E := EuclideanSpace ℝ (Fin 2)
 
-/-- The open axis-aligned square with the given side length. Squares are open so that packed
-squares may touch along their boundaries. -/
-def Square (side : ℝ) : Set E :=
-  {p | 0 < p 0 ∧ p 0 < side ∧ 0 < p 1 ∧ p 1 < side}
+/-- The open axis-aligned square `(0, side)²`. Squares are open so that packed squares may touch
+along their boundaries. -/
+def openSquare (side : ℝ) : Set E :=
+  {!₂[x, y] | (x ∈ Set.Ioo 0 side) (y ∈ Set.Ioo 0 side)}
 
 /-- `n` pairwise disjoint isometric copies of the unit square inside `S`. -/
 structure Packing (n : ℕ) (S : Set E) where
   /-- The isometries placing each unit square. -/
   embeddings : Fin n → (E ≃ᵢ E)
   /-- The placed squares are pairwise disjoint. -/
-  disjoint : Pairwise fun i j => Disjoint (embeddings i '' Square 1) (embeddings j '' Square 1)
+  disjoint :
+    Pairwise fun i j => Disjoint (embeddings i '' openSquare 1) (embeddings j '' openSquare 1)
   /-- The placed squares lie inside `S`. -/
-  inside : ∀ i, embeddings i '' Square 1 ⊆ S
+  inside : ∀ i, embeddings i '' openSquare 1 ⊆ S
 
-/-- The side lengths of squares that can hold `n` unit squares. -/
+/-- The non-negative side lengths of squares that can hold `n` unit squares. -/
 def feasibleSides (n : ℕ) : Set ℝ :=
-  {x | Nonempty (Packing n (Square x))}
+  {x | 0 ≤ x ∧ Nonempty (Packing n (openSquare x))}
 
 /-- The smallest side length of a square that can hold `n` unit squares. -/
 noncomputable def minSide (n : ℕ) : ℝ :=
   sInf (feasibleSides n)
 
 /-- By compactness, an optimal packing exists. -/
-theorem isLeast_minSide (n : ℕ) (hn : 0 < n) : IsLeast (feasibleSides n) (minSide n) := by
+theorem isLeast_minSide (n : ℕ) : IsLeast (feasibleSides n) (minSide n) := by
   sorry
 
 /-- Feasibility of a side length is first-order over the reals, so by quantifier elimination the
 optimal side length is algebraic. -/
-theorem minSide_isAlgebraic (n : ℕ) (hn : 0 < n) : IsAlgebraic ℚ (minSide n) := by
+theorem minSide_isAlgebraic (n : ℕ) : IsAlgebraic ℚ (minSide n) := by
   sorry
 
 /-- Seventeen unit squares fit in a square of side `4.6756` (Bidwell, 1998). -/
