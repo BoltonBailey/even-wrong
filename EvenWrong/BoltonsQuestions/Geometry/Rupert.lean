@@ -25,27 +25,33 @@ The definitions are adapted from `FormalConjectures.Paper.Rupert` in `formal_con
 
 namespace Rupert
 
-open scoped Matrix
+/-- Three-dimensional Euclidean space. -/
+abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
+/-- The Euclidean plane. -/
+abbrev E2 := EuclideanSpace ℝ (Fin 2)
 
 /-- The group of rotations of three-dimensional space. -/
 abbrev SO3 := Matrix.specialOrthogonalGroup (Fin 3) ℝ
 
-/-- The result of rotating a subset of three-dimensional space, projecting it onto the xy-plane,
-and translating it by `offset`. -/
-def shadow (X : Set (ℝ × ℝ × ℝ)) (offset : ℝ × ℝ) (rotation : SO3) : Set (ℝ × ℝ) :=
-  (fun (x, y, z) =>
-    let p := rotation.1 *ᵥ ![x, y, z]
-    offset + (p 0, p 1)) '' X
+/-- The orthogonal projection from three-dimensional Euclidean space onto the xy-plane. -/
+def proj (p : E3) : E2 :=
+  !₂[p 0, p 1]
 
-/-- A subset of three-dimensional space is Rupert when some shadow of it fits in the interior of
-another of its shadows. -/
-def IsRupert (X : Set (ℝ × ℝ × ℝ)) : Prop :=
-  ∃ (inner : SO3) (offset : ℝ × ℝ) (outer : SO3),
+/-- The result of rotating a subset of three-dimensional Euclidean space, projecting it onto the
+xy-plane, and translating it by `offset`. -/
+noncomputable def shadow (X : Set E3) (offset : E2) (rotation : SO3) : Set E2 :=
+  (fun p => offset + proj (rotation.1.toEuclideanLin p)) '' X
+
+/-- A subset of three-dimensional Euclidean space is Rupert when some shadow of it fits in the
+interior of another of its shadows. -/
+def IsRupert (X : Set E3) : Prop :=
+  ∃ (inner : SO3) (offset : E2) (outer : SO3),
     shadow X offset inner ⊆ interior (shadow X 0 outer)
 
 /-- The unit cube `[0, 1]³`. -/
-def cube : Set (ℝ × ℝ × ℝ) :=
-  {(x, y, z) | (x ∈ unitInterval) ∧ (y ∈ unitInterval) ∧ (z ∈ unitInterval)}
+def cube : Set E3 :=
+  {!₂[x, y, z] | (x ∈ unitInterval) (y ∈ unitInterval) (z ∈ unitInterval)}
 
 /-- The unit cube is Rupert. -/
 theorem isRupert_cube : IsRupert cube := by
@@ -53,9 +59,9 @@ theorem isRupert_cube : IsRupert cube := by
 
 /-- Not every convex polyhedron with nonempty interior is Rupert. -/
 theorem exists_not_isRupert :
-    ∃ vertices : Finset (ℝ × ℝ × ℝ),
-      (interior (convexHull ℝ (vertices : Set (ℝ × ℝ × ℝ)))).Nonempty ∧
-        ¬IsRupert (convexHull ℝ (vertices : Set (ℝ × ℝ × ℝ))) := by
+    ∃ vertices : Finset E3,
+      (interior (convexHull ℝ (vertices : Set E3))).Nonempty ∧
+        ¬IsRupert (convexHull ℝ (vertices : Set E3)) := by
   sorry
 
 end Rupert
