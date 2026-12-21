@@ -6,6 +6,7 @@ Authors: Bolton Bailey
 module
 
 public import EvenWrong.Tactics.DecisionProcedure
+public import Mathlib.Data.Nat.Cast.Defs
 public meta import EvenWrong.Tactics.Attr
 public meta import Lean.Elab.Tactic
 
@@ -55,6 +56,22 @@ theorem term_func {k : ℕ} {f : L.Functions k} {ts : Fin k → L.Term (Empty �
     (Term.func f ts).realize (Sum.elim (default : Empty → M) xs) = a := by
   rw [Term.realize, ← hf]
   exact congrArg _ (funext hts)
+
+theorem term_trans {t : L.Term (Empty ⊕ Fin n)} {a b : M}
+    (h₁ : t.realize (Sum.elim (default : Empty → M) xs) = a) (h₂ : a = b) :
+    t.realize (Sum.elim (default : Empty → M) xs) = b :=
+  h₁.trans h₂
+
+theorem natCast_one_eq {M : Type w} [AddMonoidWithOne M] : (1 : M) = ((1 : ℕ) : M) :=
+  Nat.cast_one.symm
+
+theorem natCast_add_eq {M : Type w} [AddMonoidWithOne M] {a b : M} {m k : ℕ}
+    (ha : a = (m : M)) (hb : b = (k : M)) : a + b = ((m + k : ℕ) : M) := by
+  rw [ha, hb, Nat.cast_add]
+
+theorem natCast_ofNat_eq {M : Type w} [AddMonoidWithOne M] {a : M} {n : ℕ} [n.AtLeastTwo]
+    (h : a = (n : M)) : a = OfNat.ofNat n :=
+  h.trans Nat.cast_ofNat
 
 theorem vec_nil (L : Language.{u, v}) {M : Type w} [L.Structure M] {n : ℕ} (xs : Fin n → M) :
     ∀ i : Fin 0, ((![] : Fin 0 → L.Term (Empty ⊕ Fin n)) i).realize
@@ -206,6 +223,39 @@ def mkVecProof (ctx : Ctx) (hs : Array Expr) : MetaM Expr := do
     #[ctx.L, ctx.M, none, mkNatLit ctx.vars.size, ctx.xs]
   hs.foldrM (fun h acc => mkAppM ``FODecide.Reify.vec_cons #[h, acc]) nil
 
+/-- Extract the natural number value from a numeral literal `OfNat.ofNat n` (or raw `Nat` lit). -/
+def getNatLit? (e : Expr) : Option Nat :=
+  if let some n := e.rawNatLit? then some n
+  else if e.isAppOfArity ``OfNat.ofNat 3 then (e.getArg! 1).rawNatLit?
+  else none
+
+/-- Build a binary-doubling sum of `1`s of type `M` equal to `(n : M)` (`n ≥ 1`), returning
+`(expandedExpr, proof : expandedExpr = ((n : ℕ) : M))`. -/
+partial def expandNatAdd (M : Expr) (n : Nat) : MetaM (Expr × Expr) := do
+  if n ≤ 1 then
+    let e1 ← mkNumeral M 1
+    let pf ← mkAppOptM ``FODecide.Reify.natCast_one_eq #[M, none]
+    return (e1, pf)
+  else
+    let (eh, hh) ← expandNatAdd M (n / 2)
+    let e2h ← mkAdd eh eh
+    let h2h ← mkAppM ``FODecide.Reify.natCast_add_eq #[hh, hh]
+    if n % 2 == 0 then
+      return (e2h, h2h)
+    else
+      let (e1, h1) ← expandNatAdd M 1
+      let e2h1 ← mkAdd e2h e1
+      let h2h1 ← mkAppM ``FODecide.Reify.natCast_add_eq #[h2h, h1]
+      return (e2h1, h2h1)
+
+/-- Build `0 + 1 + … + 1` (`n` times) of type `M`. -/
+def expandNatSucc (M : Expr) (n : Nat) : MetaM Expr := do
+  let mut acc ← mkNumeral M 0
+  let e1 ← mkNumeral M 1
+  for _ in [:n] do
+    acc ← mkAdd acc e1
+  return acc
+
 /-- Reify `e : M` as a term, returning a proof of `t.realize env = e`. -/
 partial def reifyTerm (ctx : Ctx) (e : Expr) : MetaM Expr := do
   let e ← instantiateMVars e
@@ -221,6 +271,31 @@ partial def reifyTerm (ctx : Ctx) (e : Expr) : MetaM Expr := do
     if let some (hf, args) ← matchInterp ctx c e false then
       let hs ← args.mapM (reifyTerm ctx)
       return ← mkAppM ``FODecide.Reify.term_func #[← mkVecProof ctx hs, hf]
+  -- Fallback for numeral literals `n ≥ 2`: expand via `1` and `+` (or `0` and `· + 1`).
+  if let some n := getNatLit? e then
+    if n ≥ 2 then
+      let s ← saveState
+      try
+        let (expanded, hcast) ← expandNatAdd ctx.M n
+        let hEq ←
+          if ← isDefEq expanded e then
+            mkExpectedTypeHint (← mkEqRefl e) (← mkEq expanded e)
+          else
+            let hof ← mkAppM ``FODecide.Reify.natCast_ofNat_eq #[hcast]
+            mkExpectedTypeHint hof (← mkEq expanded e)
+        let pf ← reifyTerm ctx expanded
+        return ← mkAppM ``FODecide.Reify.term_trans #[pf, hEq]
+      catch _ =>
+        s.restore
+      -- Secondary fallback: unary successor `0 + 1 + … + 1` (e.g. `succLang` on `ℕ`).
+      try
+        let expanded ← expandNatSucc ctx.M n
+        if ← isDefEq expanded e then
+          let pf ← reifyTerm ctx expanded
+          let hEq ← mkExpectedTypeHint (← mkEqRefl e) (← mkEq expanded e)
+          return ← mkAppM ``FODecide.Reify.term_trans #[pf, hEq]
+      catch _ =>
+        pure ()
   throwError "fo_decide: no @[fo_interp] function symbol matches the term{indentExpr e}"
 
 /-- Rewrite the right-hand side of `pf : lhs ↔ Q` to the definitionally equal `P`. -/
