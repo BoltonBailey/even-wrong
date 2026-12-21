@@ -7,6 +7,7 @@ module
 
 public import EvenWrong.BoltonsQuestions.Basic
 public import EvenWrong.BoltonsQuestions.Combinatorics.PolyominoCover
+public import EvenWrong.BoltonsQuestions.Computability.PrimalityTest
 public import EvenWrong.BoltonsQuestions.Computability.ProbEval
 public import EvenWrong.BoltonsQuestions.Demo
 public import EvenWrong.BoltonsQuestions.Games.BraessWithTolls
