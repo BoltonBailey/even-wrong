@@ -20,10 +20,10 @@ generators, pseudorandom functions, and secure signature schemes — and is wher
 worlds separate: `P ≠ NP` alone does not deliver them.
 
 The adversaries here are *deterministic* polynomial-time machines, which is what the machine model
-in `EvenWrong.EvansQuestions.Complexity.Basic` supplies. That is a weaker security requirement than the textbook
-one, which quantifies over probabilistic polynomial-time adversaries; a randomised version would
-need a probabilistic machine model with a runtime bound, which `VCVio`'s `ProbComp` does not yet
-carry. Closing that gap is future work for the model, not for these statements.
+in `EvenWrong.EvansQuestions.Complexity.Basic` supplies. That is a weaker security requirement than
+the textbook one, which quantifies over probabilistic polynomial-time adversaries; a randomised
+version would need a probabilistic machine model with a runtime bound, which `VCVio`'s `ProbComp`
+does not yet carry. Closing that gap is future work for the model, not for these statements.
 -/
 
 @[expose] public section

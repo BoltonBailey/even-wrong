@@ -26,7 +26,8 @@ with `Cslib.Turing.SingleTapeTM.PolyTimeComputable`. On top of it we define:
 * `Negligible`, for the cryptographic statements.
 
 Nothing here is itself an open problem; it is the shared vocabulary for
-`EvenWrong.EvansQuestions.Complexity.OneWayFunctions`, `EvenWrong.EvansQuestions.Complexity.GraphIsomorphism` and
+`EvenWrong.EvansQuestions.Complexity.OneWayFunctions`,
+`EvenWrong.EvansQuestions.Complexity.GraphIsomorphism` and
 `EvenWrong.EvansQuestions.Complexity.UniqueGames`.
 -/
 

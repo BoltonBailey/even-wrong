@@ -31,7 +31,7 @@ open scoped ENNReal
 variable {d : ℕ}
 
 /-- The *distance set* of `E`: all distances realised between pairs of points of `E`. -/
-def distanceSet (E : Set (EuclideanSpace ℝ (Fin d))) : Set ℝ :=
+noncomputable def distanceSet (E : Set (EuclideanSpace ℝ (Fin d))) : Set ℝ :=
   (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) => dist p.1 p.2) '' (E ×ˢ E)
 
 /-! ## Challenges -/
