@@ -8,16 +8,16 @@ module
 public import Mathlib
 
 /-!
-# The cycle double cover and Berge–Fulkerson conjectures
+# The cycle double cover conjecture
 
-Entry #62 of [Evan Daniel's open-problem tier list](https://github.com/evand/open-math-problems),
-listed there without a Lean statement.
+The cycle double cover half of Entry #62 of
+[Evan Daniel's open-problem tier list](https://github.com/evand/open-math-problems) (the companion
+Berge–Fulkerson and Fan–Raspaud conjectures are already in `formal-conjectures` as
+`BergeFulkersonConjecture`).
 
 Szekeres and Seymour conjectured that every bridgeless graph carries a family of cycles covering
-each edge exactly twice. Berge and Fulkerson conjectured the matching analogue for cubic graphs:
-six perfect matchings covering each edge exactly twice. Both would follow from, and are close
-cousins of, Tutte's nowhere-zero flow conjectures; all are open, and all reduce to the case of
-snarks.
+each edge exactly twice. It would follow from, and is a close cousin of, Tutte's nowhere-zero flow
+conjectures; it is open and reduces to the case of snarks.
 -/
 
 @[expose] public section
@@ -66,48 +66,6 @@ prescribed cycle. -/
 theorem strong_cycle_double_cover (hfin : Finite V) (G : SimpleGraph V) (h : Bridgeless G)
     {v : V} (c₀ : G.Walk v v) (hc₀ : c₀.IsCycle) :
     ∃ C : CycleFamily G, IsCycleDoubleCover G C ∧ (⟨v, c₀⟩ : Σ v : V, G.Walk v v) ∈ C := by
-  sorry
-
-open scoped Classical in
-/-- **The Berge–Fulkerson conjecture.** Every bridgeless cubic graph has six perfect matchings
-covering each edge exactly twice. -/
-theorem berge_fulkerson [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (hreg : G.IsRegularOfDegree 3) (hbr : Bridgeless G) :
-    ∃ M : Fin 6 → G.Subgraph, (∀ i, (M i).IsPerfectMatching) ∧
-      ∀ e ∈ G.edgeSet, (Finset.univ.filter fun i => e ∈ (M i).edgeSet).card = 2 := by
-  sorry
-
-open scoped Classical in
-/-- The Fan–Raspaud weakening of Berge–Fulkerson: three perfect matchings with empty common
-intersection. Even this is open. -/
-theorem fan_raspaud [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (hreg : G.IsRegularOfDegree 3) (hbr : Bridgeless G) :
-    ∃ M : Fin 3 → G.Subgraph, (∀ i, (M i).IsPerfectMatching) ∧
-      ∀ e ∈ G.edgeSet, ∃ i, e ∉ (M i).edgeSet := by
-  sorry
-
-open scoped Classical in
-/-- Berge–Fulkerson implies Fan–Raspaud: given six perfect matchings covering each edge exactly
-twice, any three of them have empty common intersection. This is the immediate provable
-implication between the matching conjectures. -/
-theorem fan_raspaud_of_berge_fulkerson (G : SimpleGraph V)
-    (M : Fin 6 → G.Subgraph) (hM : ∀ i, (M i).IsPerfectMatching)
-    (hcov : ∀ e ∈ G.edgeSet, (Finset.univ.filter fun i => e ∈ (M i).edgeSet).card = 2) :
-    ∃ M' : Fin 3 → G.Subgraph, (∀ i, (M' i).IsPerfectMatching) ∧
-      ∀ e ∈ G.edgeSet, ∃ i, e ∉ (M' i).edgeSet := by
-  sorry
-
-/-- Whether Berge–Fulkerson implies the cycle double cover conjecture for cubic graphs. (Taking the
-complements of the six matchings gives a 6-cycle *4*-cover rather than a double cover, so a direct
-implication to a 2-cover is not elementary.) -/
-theorem cdc_of_berge_fulkerson
-    (hbf : ∀ (V : Type) (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj],
-      G.IsRegularOfDegree 3 → Bridgeless G →
-        ∃ M : Fin 6 → G.Subgraph, (∀ i, (M i).IsPerfectMatching) ∧
-          ∀ e ∈ G.edgeSet, Nat.card {i | e ∈ (M i).edgeSet} = 2) :
-    ∀ (V : Type) (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj],
-      G.IsRegularOfDegree 3 → Bridgeless G →
-        ∃ C : CycleFamily G, IsCycleDoubleCover G C := by
   sorry
 
 end CycleDoubleCover

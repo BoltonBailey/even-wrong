@@ -26,8 +26,7 @@ with `Cslib.Turing.SingleTapeTM.PolyTimeComputable`. On top of it we define:
 * `Negligible`, for the cryptographic statements.
 
 Nothing here is itself an open problem; it is the shared vocabulary for
-`EvenWrong.EvansQuestions.Complexity.OneWayFunctions`,
-`EvenWrong.EvansQuestions.Complexity.GraphIsomorphism` and
+`EvenWrong.EvansQuestions.Complexity.OneWayFunctions` and
 `EvenWrong.EvansQuestions.Complexity.UniqueGames`.
 -/
 
@@ -160,12 +159,6 @@ theorem encode_list_injective {α : Type*} [Encoding α]
 /-- `P ⊆ NP`, the trivial inclusion, and a check that the verifier definition is not accidentally
 too strong. -/
 theorem inNP_of_inP {L : Language} (h : InP L) : InNP L := by
-  sorry
-
-/-- **P ≠ NP**, entry #2 of the tier list. It already has a Lean statement in
-`formal-conjectures`; it is restated here because everything else in this directory is calibrated
-against it. -/
-theorem p_ne_np : ∃ L : Language, InNP L ∧ ¬InP L := by
   sorry
 
 /-- Polynomial-time reducibility is transitive, which is what makes `NPHard` well-behaved. -/

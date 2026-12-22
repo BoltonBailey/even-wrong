@@ -59,13 +59,6 @@ theorem caccetta_haggkvist_triangle [Fintype V] [Nonempty V] (r : V → V → Pr
     HasDirectedCycleOfLengthLE r 3 := by
   sorry
 
-/-- The Seymour second-neighbourhood conjecture, a close relative: some vertex has at least as many
-vertices at distance two as at distance one. It implies the triangle case of Caccetta–Häggkvist. -/
-theorem seymour_second_neighbourhood (hfin : Finite V) [Nonempty V] (r : V → V → Prop)
-    (hirr : ∀ v, ¬r v v) (hasym : ∀ u v, r u v → ¬r v u) :
-    ∃ v : V, Nat.card {w | r v w} ≤ Nat.card {w | (∃ u, r v u ∧ r u w) ∧ ¬r v w ∧ w ≠ v} := by
-  sorry
-
 /-- The `k = 1` case is the easy one and fixes the shape of the statement: out-degree at least one
 everywhere forces a directed cycle at all (of length at most `n`). -/
 theorem caccetta_haggkvist_one [Fintype V] [Nonempty V] (r : V → V → Prop) (hirr : ∀ v, ¬r v v)
