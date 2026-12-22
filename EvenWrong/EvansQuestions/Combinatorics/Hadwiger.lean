@@ -56,10 +56,11 @@ theorem chromaticNumber_le_hadwigerNumber (G : SimpleGraph V) :
     G.chromaticNumber ≤ hadwigerNumber G := by
   sorry
 
-/-- The trivial direction, and the sanity check for the definition: a `K t` minor forces at least
-`t` colours. Unlike the conjecture itself this is provable. -/
-theorem le_chromaticNumber_of_hasCompleteMinor (G : SimpleGraph V) (t : ℕ)
-    (h : HasCompleteMinor G t) : (t : ℕ∞) ≤ G.chromaticNumber := by
+/-- A `t`-clique is in particular a `K t` minor (taking singleton branch sets), so the Hadwiger
+number is at least the clique number. Unlike a clique, however, a `K t` minor does *not* force
+chromatic number `≥ t` (any `1`-subdivision of `K t` is `2`-colourable yet has a `K t` minor). -/
+theorem hasCompleteMinor_of_isNClique {G : SimpleGraph V} {s : Finset V} {t : ℕ}
+    (h : G.IsNClique t s) : HasCompleteMinor G t := by
   sorry
 
 /-- The case `t = 4`: Wagner showed this is equivalent to the four colour theorem. -/

@@ -86,8 +86,20 @@ theorem fan_raspaud [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
       ∀ e ∈ G.edgeSet, ∃ i, e ∉ (M i).edgeSet := by
   sorry
 
-/-- Berge–Fulkerson implies the cycle double cover conjecture for cubic graphs: the complements of
-the six matchings, taken in pairs, give the required cycles. -/
+open scoped Classical in
+/-- Berge–Fulkerson implies Fan–Raspaud: given six perfect matchings covering each edge exactly
+twice, any three of them have empty common intersection. This is the immediate provable
+implication between the matching conjectures. -/
+theorem fan_raspaud_of_berge_fulkerson (G : SimpleGraph V)
+    (M : Fin 6 → G.Subgraph) (hM : ∀ i, (M i).IsPerfectMatching)
+    (hcov : ∀ e ∈ G.edgeSet, (Finset.univ.filter fun i => e ∈ (M i).edgeSet).card = 2) :
+    ∃ M' : Fin 3 → G.Subgraph, (∀ i, (M' i).IsPerfectMatching) ∧
+      ∀ e ∈ G.edgeSet, ∃ i, e ∉ (M' i).edgeSet := by
+  sorry
+
+/-- Whether Berge–Fulkerson implies the cycle double cover conjecture for cubic graphs. (Taking the
+complements of the six matchings gives a 6-cycle *4*-cover rather than a double cover, so a direct
+implication to a 2-cover is not elementary.) -/
 theorem cdc_of_berge_fulkerson
     (hbf : ∀ (V : Type) (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj],
       G.IsRegularOfDegree 3 → Bridgeless G →

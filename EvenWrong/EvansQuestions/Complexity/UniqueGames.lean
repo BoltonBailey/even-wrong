@@ -108,29 +108,32 @@ theorem value_eq_one_of_one_label (I : Instance n 1) (h : (constraints I).Nonemp
     value I = 1 := by
   sorry
 
-/-- Khot–Minzer–Safra proved the 2-to-2 games conjecture, which gives the unique games gap with
-imperfect completeness `1/2` rather than `1 - ε`. This is the strongest evidence for the
+/-- Khot–Minzer–Safra proved the 2-to-2 games conjecture with imperfect completeness, which gives
+the unique games gap `(1/2 - ε, δ)` for every `ε, δ > 0`. This is the strongest evidence for the
 conjecture, and the natural formalisation target on this page. -/
-theorem khot_minzer_safra (δ : ℝ) (hδ : 0 < δ) :
+theorem khot_minzer_safra (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ) :
     ∃ k : ℕ, ∀ L : Language, InNP L →
       ∃ F : Bits → Instances k, PolyTimeMap F ∧
-        ∀ x : Bits, (x ∈ L → 1 / 2 ≤ value (F x).2) ∧ (x ∉ L → value (F x).2 ≤ δ) := by
+        ∀ x : Bits, (x ∈ L → 1 / 2 - ε ≤ value (F x).2) ∧ (x ∉ L → value (F x).2 ≤ δ) := by
   sorry
 
-/-- Monotonicity in the label set: a gap reduction with label set `Fin k` gives one with any
-larger label set, by padding the permutations with fixed points. This is provable, and it is what
-makes "there exists `k`" the right quantifier in the conjecture. -/
-theorem unique_games_mono (ε δ : ℝ) (k k' : ℕ) (hkk : k ≤ k') (L : Language) (hL : InNP L)
+/-- Monotonicity under multiples of the label set: a gap reduction with label set `Fin k` gives
+one with any positive multiple `Fin k'` (`k ∣ k'`), by replicating each permutation across `k' / k`
+disjoint blocks of size `k` (preserving the value exactly). Note that simply padding with fixed
+points would make every instance have value `1`. -/
+theorem unique_games_mono (ε δ : ℝ) (k k' : ℕ) (hk : 0 < k) (hk' : 0 < k') (hkk : k ∣ k')
+    (L : Language) (hL : InNP L)
     (h : ∃ F : Bits → Instances k, PolyTimeMap F ∧
       ∀ x : Bits, (x ∈ L → 1 - ε ≤ value (F x).2) ∧ (x ∉ L → value (F x).2 ≤ δ)) :
     ∃ F : Bits → Instances k', PolyTimeMap F ∧
       ∀ x : Bits, (x ∈ L → 1 - ε ≤ value (F x).2) ∧ (x ∉ L → value (F x).2 ≤ δ) := by
   sorry
 
-/-- The gap is vacuous when the two thresholds cross: for `1 - ε ≤ δ` the distinguishing problem is
-trivial, so the conjecture has content only in the range where `δ < 1 - ε`. -/
-theorem unique_games_trivial_of_le (ε δ : ℝ) (hεδ : 1 - ε ≤ δ) (k : ℕ) (L : Language)
-    (hL : InP L) :
+/-- The gap is vacuous when the completeness threshold falls strictly below the soundness threshold
+(`1 - ε < δ`): for any `k ≥ 2`, a single constant instance with value in `[1 - ε, δ]` (built from
+identity and derangement self-loops) witnesses the reduction for *every* language `L`. -/
+theorem unique_games_trivial_of_lt (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ) (hεδ : 1 - ε < δ)
+    (k : ℕ) (hk : 2 ≤ k) (L : Language) :
     ∃ F : Bits → Instances k, PolyTimeMap F ∧
       ∀ x : Bits, (x ∈ L → 1 - ε ≤ value (F x).2) ∧ (x ∉ L → value (F x).2 ≤ δ) := by
   sorry

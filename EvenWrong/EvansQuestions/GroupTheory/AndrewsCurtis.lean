@@ -20,8 +20,9 @@ relator. Most experts expect the conjecture to be false, and several families of
 counterexamples (Akbulut–Kirby, Miller–Schupp) are known but unresolved; recent reinforcement
 learning attacks have trivialised some of them.
 
-Everything happens inside `FreeGroup (Fin n)`, so the statement is fully self-contained.
--/
+Everything happens inside `FreeGroup (Fin n)`, so the statement is fully self-contained. Note that
+`Move` / `ACEquiv` below formalise the *unstabilised* (fixed-rank) Andrews–Curtis conjecture,
+without stabilisation moves `(r₁, …, rₙ) ↔ (r₁, …, rₙ, xₙ₊₁)`. -/
 
 @[expose] public section
 
@@ -92,8 +93,8 @@ theorem andrews_curtis_one (r : Fin 1 → FreeGroup (Fin 1)) (hr : PresentsTrivi
   sorry
 
 /-- The Akbulut–Kirby presentations `⟨x, y | x^n = y^{n+1}, xyx = yxy⟩`, the best known family of
-candidate counterexamples. The case `n = 3` was trivialised by hand in 2015; the general case is
-open. -/
+candidate counterexamples. The case `n = 2` is trivialisable; `n = 3` was stably trivialised in
+2024, while the unstabilised conjecture for `n ≥ 3` remains open. -/
 theorem akbulut_kirby (n : ℕ) (hn : 2 ≤ n) :
     ACEquiv
       (fun i : Fin 2 =>

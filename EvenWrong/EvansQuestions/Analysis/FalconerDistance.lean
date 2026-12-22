@@ -74,11 +74,13 @@ theorem falconer_pinned (hd : 2 ≤ d) (E : Set (EuclideanSpace ℝ (Fin d))) (h
     ∃ x ∈ E, volume ((fun y => dist x y) '' E) ≠ 0 := by
   sorry
 
-/-- Below dimension `1` the conclusion certainly fails, since the distance set is then a Lipschitz
-image of a set of dimension less than `1`. This fixes the direction of the inequality. -/
-theorem volume_distanceSet_eq_zero_of_dimH_lt_one
-    (E : Set (EuclideanSpace ℝ (Fin d))) (hdim : dimH E < 1 / 2) :
-    volume (distanceSet E) = 0 := by
+/-- Below dimension `1` every *pinned* distance set is Lebesgue-null, since `y ↦ dist x y` is
+`1`-Lipschitz and therefore cannot increase Hausdorff dimension. (The *unpinned* distance set can
+still have positive measure even when `dimH E = 0`, because `dimH (E ×ˢ E)` can exceed
+`2 * dimH E`.) -/
+theorem volume_pinnedDistanceSet_eq_zero_of_dimH_lt_one
+    (E : Set (EuclideanSpace ℝ (Fin d))) (hdim : dimH E < 1) (x : EuclideanSpace ℝ (Fin d)) :
+    volume ((fun y => dist x y) '' E) = 0 := by
   sorry
 
 end Falconer

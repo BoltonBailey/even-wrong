@@ -33,11 +33,14 @@ namespace OneWayFunctions
 open Complexity Filter
 
 /-- The advantage of `g` at inverting `f` on inputs of length `n`: the fraction of `n`-bit inputs
-`x` for which `g (f x)` is a valid preimage of `f x`. Inverting means finding *some* preimage, not
-recovering `x` itself. -/
+`x` for which `g` — given the unary security parameter `1^n` paired with `f x` — outputs a valid
+preimage of `f x`. Passing `1^n` is essential: without it, a length-shrinking function like
+`x ↦ 1^{⌊log₂ |x|⌋}` would be vacuously one-way since `g` would only have `poly(log n)` time.
+Inverting means finding *some* preimage, not recovering `x` itself. -/
 noncomputable def inversionAdvantage (f g : Bits → Bits) (n : ℕ) : ℝ :=
   ((Finset.univ.filter fun x : Fin n → Bool =>
-      f (g (f (List.ofFn x))) = f (List.ofFn x)).card : ℝ) / 2 ^ n
+      f (g (pair (List.replicate n true) (f (List.ofFn x)))) = f (List.ofFn x)).card : ℝ) /
+    2 ^ n
 
 /-- `f` is *one-way*: polynomial-time computable, but no polynomial-time adversary inverts it with
 non-negligible probability over a uniformly random input. -/
@@ -81,7 +84,9 @@ theorem exists_oneWay_of_p_ne_np (h : ∃ L : Language, InNP L ∧ ¬InP L) :
   sorry
 
 /-- Yao's amplification theorem: a weak one-way function can be hardened into a one-way function by
-direct product. This is known, and is a self-contained formalisation target. -/
+direct product. Note: Yao's proof is classical for *probabilistic* (or non-uniform) adversaries;
+for the uniform *deterministic* adversary model fixed here, the reduction is not known to go
+through without derandomisation. -/
 theorem exists_oneWay_of_exists_weaklyOneWay (h : ∃ f : Bits → Bits, IsWeaklyOneWay f) :
     ∃ f : Bits → Bits, IsOneWay f := by
   sorry

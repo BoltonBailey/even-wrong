@@ -98,12 +98,13 @@ theorem lovett :
       (commComplexity f : ℝ) ≤ C * Real.sqrt (commRank f) * Real.logb 2 (commRank f + 1) := by
   sorry
 
-/-- Göös–Pitassi–Watson: the exponent in the conjecture must be at least `2`, so the sharper guess
-`D(f) = O(log rank)` is false. This is the "even wrong" guardrail on the exponent. -/
-theorem goos_pitassi_watson :
+/-- Göös–Pitassi–Watson: the exponent in the conjecture must be at least `2` (`D(f) = Ω̃((log
+rank f)²)`), so any exponent strictly below `2` is false. This is the "even wrong" guardrail on
+the exponent. -/
+theorem goos_pitassi_watson (ε : ℝ) (hε : 0 < ε) :
     ∃ c : ℝ, 0 < c ∧ ∀ N : ℕ, ∃ (X Y : Type) (_ : Fintype X) (_ : Fintype Y)
       (_ : DecidableEq X) (_ : DecidableEq Y) (f : X → Y → Bool),
-      N ≤ commRank f ∧ c * (Real.logb 2 (commRank f)) ^ 2 ≤ (commComplexity f : ℝ) := by
+      N ≤ commRank f ∧ c * (Real.logb 2 (commRank f)) ^ (2 - ε) ≤ (commComplexity f : ℝ) := by
   sorry
 
 /-- On a finite domain the infimum defining `commComplexity` is attained, since Alice can always
@@ -112,10 +113,10 @@ theorem exists_protocol_of_commComplexity (hX : Finite X) (hY : Finite Y) (f : X
     ∃ P : Protocol X Y, P.eval = f ∧ P.cost = commComplexity f := by
   sorry
 
-/-- The equality function on `n`-bit strings has full rank and communication complexity `n + 1`:
-the standard example where the two measures are exponentially far apart in the *other* direction
-from what the conjecture bounds. -/
-theorem commComplexity_eq_fun (n : ℕ) :
+/-- The equality function on `n`-bit strings (`n ≥ 1`) has full rank and communication complexity
+`n + 1`: the standard example where the two measures are exponentially far apart in the *other*
+direction from what the conjecture bounds. -/
+theorem commComplexity_eq_fun (n : ℕ) (hn : 0 < n) :
     commComplexity (fun x y : Fin n → Bool => decide (x = y)) = n + 1 := by
   sorry
 

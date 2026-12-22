@@ -53,7 +53,7 @@ theorem reconstruction [Fintype V] (hV : 3 ≤ Fintype.card V)
 
 /-- **The edge reconstruction conjecture** (Harary). Finite graphs with at least four edges are
 determined by their edge decks. -/
-theorem edge_reconstruction {G H : SimpleGraph V}
+theorem edge_reconstruction (hfin : Finite V) {G H : SimpleGraph V}
     (hE : 4 ≤ Nat.card G.edgeSet) (h : IsEdgeHypomorphic G H) : Nonempty (G ≃g H) := by
   sorry
 
@@ -64,10 +64,11 @@ theorem not_reconstruction_two :
     ∃ G H : SimpleGraph (Fin 2), IsHypomorphic G H ∧ IsEmpty (G ≃g H) := by
   sorry
 
-/-- Kelly's lemma, the basic tool: the number of copies of any graph strictly smaller than `G` is
-reconstructible from the deck. This is a theorem, and the natural first target. -/
-theorem kelly_lemma (G : SimpleGraph V) (H : SimpleGraph W) (h : IsHypomorphic G H)
-    (F : SimpleGraph (Fin 3)) :
+/-- Kelly's lemma, the basic tool: the number of induced copies of any graph strictly smaller than
+`G` is reconstructible from the deck. This is a theorem, and the natural first target. -/
+theorem kelly_lemma {U : Type*} [Fintype U] [Fintype V]
+    (hUV : Fintype.card U < Fintype.card V) (G : SimpleGraph V) (H : SimpleGraph W)
+    (h : IsHypomorphic G H) (F : SimpleGraph U) :
     Nat.card {s : Finset V // Nonempty (F ≃g G.induce (s : Set V))} =
       Nat.card {s : Finset W // Nonempty (F ≃g H.induce (s : Set W))} := by
   sorry

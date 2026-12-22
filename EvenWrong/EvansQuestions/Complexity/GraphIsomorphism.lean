@@ -30,7 +30,9 @@ namespace GraphIsomorphism
 
 open Complexity
 
-/-- A graph on `n` vertices, presented by its adjacency matrix. -/
+/-- A directed graph (possibly with self-loops) on `n` vertices, presented by its adjacency matrix.
+Isomorphism for arbitrary adjacency matrices is polynomial-time equivalent to simple-graph
+isomorphism. -/
 abbrev Graph (n : ℕ) := Fin n → Fin n → Bool
 
 /-- Row-major encoding of an adjacency matrix as `n ^ 2` bits. -/
@@ -52,7 +54,7 @@ def isoLanguage : Language :=
     IsIsomorphic G H ∧ x = pair (encode (⟨n, G⟩ : Σ n, Graph n)) (encode (⟨n, H⟩ : Σ n, Graph n))}
 
 /-- The graph automorphism language: encoded graphs with a nontrivial automorphism. It is
-polynomial-time equivalent to isomorphism. -/
+polynomial-time Turing equivalent to isomorphism. -/
 def autLanguage : Language :=
   {x | ∃ (n : ℕ) (G : Graph n), (∃ σ : Equiv.Perm (Fin n), σ ≠ 1 ∧ ∀ u v, G u v = G (σ u) (σ v)) ∧
     x = encode (⟨n, G⟩ : Σ n, Graph n)}
@@ -75,22 +77,24 @@ researchers expect both to be unprovable at present. -/
 theorem not_npComplete_isoLanguage : ¬NPComplete isoLanguage := by
   sorry
 
-/-- Isomorphism and automorphism are polynomial-time equivalent, the classical self-reducibility
-argument. -/
+/-- Graph automorphism is polynomial-time many-one reducible to graph isomorphism (using the
+OR-closure of graph isomorphism). -/
 theorem polyTimeReducible_aut_iso : PolyTimeReducible autLanguage isoLanguage := by
   sorry
 
-/-- The reverse reduction. -/
+/-- Whether graph isomorphism is *many-one* reducible to graph automorphism is an open structural
+complexity question (only polynomial-time *Turing* equivalence is known, via Mathon's
+self-reducibility argument). -/
 theorem polyTimeReducible_iso_aut : PolyTimeReducible isoLanguage autLanguage := by
   sorry
 
 /-- Babai's quasipolynomial algorithm, the state of the art. Stating it needs a runtime bound
-finer than "polynomial", so it is phrased as the existence of a machine whose time bound on inputs
-of length `m` is `exp((log m) ^ c)`. -/
+finer than "polynomial", so it is phrased asymptotically as a machine whose time bound on
+sufficiently long inputs of length `m` is at most `exp((log m) ^ c)`. -/
 theorem babai :
     ∃ c : ℕ, ∃ f : Bits → Bits, (∀ x, x ∈ isoLanguage ↔ f x = [true]) ∧
       ∃ M : Cslib.Turing.SingleTapeTM.TimeComputable f,
-        ∀ m : ℕ, (M.timeBound m : ℝ) ≤ Real.exp ((Real.log m) ^ c) := by
+        ∀ᶠ m : ℕ in Filter.atTop, (M.timeBound m : ℝ) ≤ Real.exp ((Real.log m) ^ c) := by
   sorry
 
 /-- Isomorphism of graphs is an equivalence relation, which the language definition implicitly

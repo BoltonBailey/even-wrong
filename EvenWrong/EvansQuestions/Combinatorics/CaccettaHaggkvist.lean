@@ -47,27 +47,28 @@ noncomputable def outDegree [Fintype V] (r : V → V → Prop) (v : V) : ℕ :=
 
 /-- **The Caccetta–Häggkvist conjecture.** Minimum out-degree `k` on `n` vertices forces a directed
 cycle of length at most `⌈n / k⌉`. -/
-theorem caccetta_haggkvist [Fintype V] (r : V → V → Prop) (hirr : ∀ v, ¬r v v) (k : ℕ)
-    (hk : 0 < k) (hdeg : ∀ v, k ≤ outDegree r v) :
+theorem caccetta_haggkvist [Fintype V] [Nonempty V] (r : V → V → Prop) (hirr : ∀ v, ¬r v v)
+    (k : ℕ) (hk : 0 < k) (hdeg : ∀ v, k ≤ outDegree r v) :
     HasDirectedCycleOfLengthLE r ⌈(Fintype.card V : ℚ) / k⌉₊ := by
   sorry
 
-/-- The flagship case: out-degree at least `n / 3` forces a directed triangle. -/
-theorem caccetta_haggkvist_triangle [Fintype V] (r : V → V → Prop) (hirr : ∀ v, ¬r v v)
-    (hdeg : ∀ v, (Fintype.card V : ℚ) / 3 ≤ outDegree r v) :
+/-- The flagship case: out-degree at least `n / 3` forces a directed cycle of length at most `3`
+(a directed triangle in an oriented graph). -/
+theorem caccetta_haggkvist_triangle [Fintype V] [Nonempty V] (r : V → V → Prop)
+    (hirr : ∀ v, ¬r v v) (hdeg : ∀ v, (Fintype.card V : ℚ) / 3 ≤ outDegree r v) :
     HasDirectedCycleOfLengthLE r 3 := by
   sorry
 
 /-- The Seymour second-neighbourhood conjecture, a close relative: some vertex has at least as many
 vertices at distance two as at distance one. It implies the triangle case of Caccetta–Häggkvist. -/
-theorem seymour_second_neighbourhood (hfin : Finite V) (r : V → V → Prop) (hirr : ∀ v, ¬r v v)
-    (hasym : ∀ u v, r u v → ¬r v u) :
+theorem seymour_second_neighbourhood (hfin : Finite V) [Nonempty V] (r : V → V → Prop)
+    (hirr : ∀ v, ¬r v v) (hasym : ∀ u v, r u v → ¬r v u) :
     ∃ v : V, Nat.card {w | r v w} ≤ Nat.card {w | (∃ u, r v u ∧ r u w) ∧ ¬r v w ∧ w ≠ v} := by
   sorry
 
 /-- The `k = 1` case is the easy one and fixes the shape of the statement: out-degree at least one
 everywhere forces a directed cycle at all (of length at most `n`). -/
-theorem caccetta_haggkvist_one [Fintype V] (r : V → V → Prop) (hirr : ∀ v, ¬r v v)
+theorem caccetta_haggkvist_one [Fintype V] [Nonempty V] (r : V → V → Prop) (hirr : ∀ v, ¬r v v)
     (hdeg : ∀ v, 1 ≤ outDegree r v) :
     HasDirectedCycleOfLengthLE r (Fintype.card V) := by
   sorry
@@ -75,7 +76,7 @@ theorem caccetta_haggkvist_one [Fintype V] (r : V → V → Prop) (hirr : ∀ v,
 /-- The best currently known constant for the triangle case, due to Hladký, Kráľ and Norin:
 out-degree at least `0.3465 n` suffices. This is a theorem rather than a conjecture, and the
 quantitative target a solution should aim at first. -/
-theorem hladky_kral_norin [Fintype V] (r : V → V → Prop) (hirr : ∀ v, ¬r v v)
+theorem hladky_kral_norin [Fintype V] [Nonempty V] (r : V → V → Prop) (hirr : ∀ v, ¬r v v)
     (hdeg : ∀ v, (0.3465 : ℚ) * Fintype.card V ≤ outDegree r v) :
     HasDirectedCycleOfLengthLE r 3 := by
   sorry

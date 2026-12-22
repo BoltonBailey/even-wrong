@@ -29,10 +29,10 @@ namespace Lindelof
 
 open Complex
 
-/-- The set of admissible growth exponents on the vertical line `Re s = σ`: those `c ≥ 0` for
-which `ζ(σ + it)` is `O(|t| ^ c)` as `|t| → ∞`. -/
+/-- The set of admissible growth exponents on the vertical line `Re s = σ`: those `c` for which
+`ζ(σ + it)` is `O(|t| ^ c)` as `|t| → ∞`. -/
 def growthExponents (σ : ℝ) : Set ℝ :=
-  {c : ℝ | 0 ≤ c ∧ ∃ C : ℝ, ∀ t : ℝ, 1 ≤ |t| → ‖riemannZeta (σ + t * I)‖ ≤ C * |t| ^ c}
+  {c : ℝ | ∃ C : ℝ, ∀ t : ℝ, 1 ≤ |t| → ‖riemannZeta (σ + t * I)‖ ≤ C * |t| ^ c}
 
 /-- The Lindelöf `μ` function: the infimum of the exponents `c` with `ζ(σ + it) = O(|t| ^ c)`. -/
 noncomputable def mu (σ : ℝ) : ℝ :=
@@ -85,13 +85,13 @@ theorem rh_imp_lindelof
   sorry
 
 /-- The Lindelöf hypothesis is equivalent to a statement about zero density: for every `σ > 1/2`,
-the number of zeros of `ζ` with real part above `σ` and imaginary part in `[T, T+1]` is
-`o(log T)`. This is Backlund's criterion. -/
+the number of zeros of `ζ` (counted with multiplicity) with real part above `σ` and imaginary part
+in `[T, T+1]` is `o(log T)`. This is Backlund's criterion. -/
 theorem lindelof_iff_zero_density :
     mu (1 / 2) = 0 ↔
       ∀ σ : ℝ, 1 / 2 < σ → ∀ ε : ℝ, 0 < ε → ∃ T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
         ∀ s : Finset ℂ, (∀ z ∈ s, riemannZeta z = 0 ∧ σ < z.re ∧ T ≤ z.im ∧ z.im ≤ T + 1) →
-          (s.card : ℝ) ≤ ε * Real.log T := by
+          (∑ z ∈ s, (analyticOrderNatAt riemannZeta z : ℝ)) ≤ ε * Real.log T := by
   sorry
 
 end Lindelof

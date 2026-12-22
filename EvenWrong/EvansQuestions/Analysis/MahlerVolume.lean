@@ -93,12 +93,13 @@ theorem blaschke_santalo (K : Set (EuclideanSpace ℝ (Fin d))) (hK : IsSymmetri
     mahlerVolume K ≤ mahlerVolume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1) := by
   sorry
 
-/-- **Mahler's conjecture** in the non-symmetric case: among convex bodies with centroid at the
-origin the simplex is extremal, with Mahler volume `(d+1)^{d+1} / (d!)^2`. -/
+/-- **Mahler's conjecture** in the non-symmetric case: taking the infimum over interior centres
+(attained at the Santaló point of `K`), the simplex minimises the Mahler volume, with value
+`(d+1)^{d+1} / (d!)^2`. -/
 theorem mahler_nonsymmetric (K : Set (EuclideanSpace ℝ (Fin d))) (hconv : Convex ℝ K)
-    (hcomp : IsCompact K) (hint : 0 ∈ interior K)
-    (hcentroid : ∫ x in K, x ∂volume = 0) :
-    (((d + 1) ^ (d + 1) : ℕ) / ((Nat.factorial d) ^ 2 : ℕ) : ℝ≥0∞) ≤ mahlerVolume K := by
+    (hcomp : IsCompact K) (hint : (interior K).Nonempty) :
+    (((d + 1) ^ (d + 1) : ℕ) / ((Nat.factorial d) ^ 2 : ℕ) : ℝ≥0∞) ≤
+      ⨅ z ∈ interior K, mahlerVolume ((· - z) '' K) := by
   sorry
 
 /-- The Mahler volume is a linear invariant: applying an invertible linear map to `K` applies its

@@ -81,8 +81,8 @@ and successors): `ω < 2.372`. -/
 theorem omega_lt : omega < 2.372 := by
   sorry
 
-/-- The rank of `3 × 3` matrix multiplication is unknown; it lies between `19` and `23`. Settling
-either bound would be a real advance, and the statement is finite. -/
+/-- The known bounds on the rank of `3 × 3` matrix multiplication: `19 ≤ rank 3` (Bläser) and
+`rank 3 ≤ 23` (Laderman). Its exact value is still unknown, and the statement is finite. -/
 theorem rank_three_bounds : 19 ≤ rank 3 ∧ rank 3 ≤ 23 := by
   sorry
 

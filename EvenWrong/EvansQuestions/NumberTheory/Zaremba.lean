@@ -57,8 +57,8 @@ theorem zaremba_weak : ∃ A : ℕ, ∀ n : ℕ, 0 < n → IsGood A n := by
   sorry
 
 /-- Hensley's sharpening: `A = 2` suffices for all sufficiently large `n`. The bound `2` is best
-possible, since `IsGood 1` fails for all but finitely many `n` (only Fibonacci-like denominators
-have all partial quotients equal to `1`). -/
+possible: even if alternate continued-fraction expansions ending in `1` were allowed, only
+Fibonacci denominators would have all partial quotients equal to `1`. -/
 theorem hensley : ∃ N : ℕ, ∀ n : ℕ, N ≤ n → IsGood 2 n := by
   sorry
 
@@ -92,8 +92,8 @@ theorem partQuots_length_pos (a b : ℕ) (hb : 0 < b) : 0 < (partQuots a b).leng
 theorem partQuots_one_two : partQuots 1 2 = [0, 2] := by
   sorry
 
-/-- Denominators that are `1`-good are exactly the ones with a Fibonacci numerator, which is why
-Zaremba's constant cannot be taken below `2`. -/
+/-- Under the canonical Euclidean expansion `partQuots`, every `n ≥ 2` ends with a partial quotient
+at least `2`, so no `n ≥ 2` is `1`-good. -/
 theorem not_isGood_one : ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ¬IsGood 1 n := by
   sorry
 
