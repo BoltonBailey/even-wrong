@@ -10,7 +10,7 @@ public import Mathlib
 /-!
 # Sarnak's conjecture
 
-**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+🤖 **Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
 written by AI and have not been fully audited by a human mathematician.
 
 The Sarnak half of Entry #22 ("Chowla & Sarnak conjectures") of

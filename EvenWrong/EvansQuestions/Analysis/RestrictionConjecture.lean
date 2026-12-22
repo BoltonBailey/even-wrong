@@ -10,7 +10,7 @@ public import Mathlib
 /-!
 # Stein's Fourier restriction conjecture
 
-**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+🤖 **Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
 written by AI and have not been fully audited by a human mathematician.
 
 Entry #44 of [Evan Daniel's open-problem tier list](https://github.com/evand/open-math-problems),

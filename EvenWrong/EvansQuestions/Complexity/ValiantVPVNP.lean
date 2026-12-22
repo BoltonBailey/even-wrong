@@ -10,7 +10,7 @@ public import Mathlib
 /-!
 # Valiant's hypothesis (`VP ≠ VNP`)
 
-**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+🤖 **Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
 written by AI and have not been fully audited by a human mathematician.
 
 Entry #78 of [Evan Daniel's open-problem tier list](https://github.com/evand/open-math-problems),

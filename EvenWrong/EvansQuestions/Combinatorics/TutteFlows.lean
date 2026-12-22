@@ -10,7 +10,7 @@ public import Mathlib
 /-!
 # Tutte's nowhere-zero flow conjectures
 
-**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+🤖 **Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
 written by AI and have not been fully audited by a human mathematician.
 
 The flow-conjecture half of Entry #62 of

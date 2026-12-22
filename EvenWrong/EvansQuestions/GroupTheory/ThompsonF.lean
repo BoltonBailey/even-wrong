@@ -10,7 +10,7 @@ public import Mathlib
 /-!
 # Amenability of Thompson's group `F`
 
-**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+🤖 **Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
 written by AI and have not been fully audited by a human mathematician.
 
 Entry #56 of [Evan Daniel's open-problem tier list](https://github.com/evand/open-math-problems),

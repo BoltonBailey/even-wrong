@@ -1,6 +1,6 @@
 # Evan's Open Problems
 
-> **Note: This directory is AI-generated.** The definitions, theorem statements, and docstrings in this folder were written (and initially reviewed) by AI, not hand-written or fully audited by a human mathematician. Expect subtle formalisation errors and verify statements carefully before relying on them.
+> 🤖 **Note: This directory is AI-generated.** The definitions, theorem statements, and docstrings in this folder were written (and initially reviewed) by AI, not hand-written or fully audited by a human mathematician. Expect subtle formalisation errors and verify statements carefully before relying on them.
 
 AI-formalised statements of entries from Evan Daniel's [open problems tier list](https://github.com/evand/open-math-problems) that do not have a Lean statement in Mathlib or DeepMind's [formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
 

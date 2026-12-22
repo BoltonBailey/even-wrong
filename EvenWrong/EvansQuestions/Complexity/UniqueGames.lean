@@ -11,7 +11,7 @@ public import EvenWrong.EvansQuestions.Complexity.Basic
 /-!
 # The Unique Games Conjecture
 
-**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+🤖 **Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
 written by AI and have not been fully audited by a human mathematician.
 
 Entry #73 of the [open-problem tier list](https://github.com/evand/open-math-problems), listed

@@ -11,7 +11,7 @@ public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
 /-!
 # Scaffolding for complexity-theoretic challenges
 
-**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+🤖 **Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
 written by AI and have not been fully audited by a human mathematician.
 
 Several entries on the [open-problem tier list](https://github.com/evand/open-math-problems) are
