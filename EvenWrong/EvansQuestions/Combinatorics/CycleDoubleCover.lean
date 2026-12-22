@@ -10,6 +10,9 @@ public import Mathlib
 /-!
 # The cycle double cover conjecture
 
+**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+written by AI and have not been fully audited by a human mathematician.
+
 The cycle double cover half of Entry #62 of
 [Evan Daniel's open-problem tier list](https://github.com/evand/open-math-problems) (the companion
 Berge–Fulkerson and Fan–Raspaud conjectures are already in `formal-conjectures` as

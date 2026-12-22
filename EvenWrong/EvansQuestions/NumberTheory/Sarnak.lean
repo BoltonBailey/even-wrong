@@ -10,6 +10,9 @@ public import Mathlib
 /-!
 # Sarnak's conjecture
 
+**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+written by AI and have not been fully audited by a human mathematician.
+
 The Sarnak half of Entry #22 ("Chowla & Sarnak conjectures") of
 [Evan Daniel's open-problem tier list](https://github.com/evand/open-math-problems) (Chowla's
 conjecture itself is already in `formal-conjectures` as `ChowlaLiouvilleConjecture`).

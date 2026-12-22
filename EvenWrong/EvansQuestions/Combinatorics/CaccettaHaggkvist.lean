@@ -10,6 +10,9 @@ public import Mathlib
 /-!
 # The Caccetta–Häggkvist conjecture
 
+**Note (AI-generated):** The definitions, theorem statements, and docstrings in this module were
+written by AI and have not been fully audited by a human mathematician.
+
 Entry #66 of [Evan Daniel's open-problem tier list](https://github.com/evand/open-math-problems),
 listed there without a Lean statement.
 
