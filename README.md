@@ -12,7 +12,7 @@ In this repository, we draw the line against allowing statements that are "not e
 
 - [`EvenWrong/`](EvenWrong/) — a human-driven (but in practice mostly AI-written) library of mathematical statements and definitions
   - [`EvenWrong/BoltonsQuestions/`](EvenWrong/BoltonsQuestions/) — questions Bolton has personally had
-  - [`EvenWrong/EvansQuestions/`](EvenWrong/EvansQuestions/) — open problems from Evan's [tier list](https://github.com/evand/open-math-problems) that had no Lean statement elsewhere
+  - [`EvenWrong/EvansQuestions/`](EvenWrong/EvansQuestions/) — AI-generated formalisations of open problems from Evan's [tier list](https://github.com/evand/open-math-problems) that had no Lean statement elsewhere
   - [`EvenWrong/Tactics/`](EvenWrong/Tactics/) — faster implementations of tactics
 - [`NotWrong/`](NotWrong/) — a mostly-AI library of solutions.
 - comparator/ -      comparator configs describing solutions

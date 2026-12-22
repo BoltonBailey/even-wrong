@@ -1,6 +1,8 @@
 # Evan's Open Problems
 
-Formalised statements of entries from Evan Daniel's [open problems tier list](https://github.com/evand/open-math-problems) that had no Lean statement elsewhere (neither in Mathlib nor in DeepMind's [formal-conjectures](https://github.com/google-deepmind/formal-conjectures)).
+> **Note: This directory is AI-generated.** The definitions, theorem statements, and docstrings in this folder were generated (and initially reviewed) by AI, not hand-written or fully audited by a human mathematician. Expect subtle formalisation errors and verify statements carefully before relying on them.
+
+AI-formalised statements of entries from Evan Daniel's [open problems tier list](https://github.com/evand/open-math-problems) that had no Lean statement elsewhere (neither in Mathlib nor in DeepMind's [formal-conjectures](https://github.com/google-deepmind/formal-conjectures)).
 
 These are open problems, so the flagship challenges are not expected to be discharged; the goal is to provide well-formed Lean statements to work against, accompanied by provable companion lemmas (known special cases, sharpness examples, implications, and sanity checks on the definitions).
 
