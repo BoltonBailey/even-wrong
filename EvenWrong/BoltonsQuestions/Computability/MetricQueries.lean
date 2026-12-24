@@ -60,10 +60,13 @@ In the worst case we must query every pair: if all distances are between `1` and
 inequality says nothing about an unqueried pair (`worst_case_queries`). There are two ways to rescue
 the question:
 
-* Assume a prior on metrics and minimize the expected number of queries (`optimalExpectedQueries`).
-  Two priors are stated here. For Gaussian points in Euclidean space, exact distances to a few
-  landmarks determine everything, so linearly many queries suffice (`euclidean_queries_le`). More
-  interesting is the shortest path metric of random edge weights (`pathMetric`).
+* Assume a prior on metrics and minimize the expected number of queries (`optimalExpectedQueries`,
+  or `optimalUniversalExpectedQueries` when the algorithm must be correct on every metric and hence
+  also certify its answer via the triangle inequality). Two priors are stated here. For Gaussian
+  points in Euclidean space, exact distances to a few landmarks determine everything, so linearly
+  many queries suffice (`euclidean_queries_le`), while requiring correctness on all metrics gives
+  the subtler certification question (`euclidean_universal_queries_isBigO`). More interesting is
+  the shortest path metric of random edge weights (`pathMetric`).
 * Compare against the smallest set of pairs that proves the answer (`minCertificate`).
 
 The greedy strategies at the end of the file are defined for finitely supported priors, so that the
@@ -126,16 +129,32 @@ def Algorithm.CorrectOn (A : Algorithm n) (k : ℕ) (d : Dist n) : Prop :=
 
 /-! ## The worst case -/
 
-/-- Distances between `1` and `2`, on which the triangle inequality is vacuous. -/
+/-- Distances that are `0` on the diagonal, symmetric, and between `1` and `2` off the diagonal;
+any such distance automatically satisfies the triangle inequality. -/
 def IsNarrow (d : Dist n) : Prop :=
-  IsMetric d ∧ ∀ i j, i ≠ j → d i j ∈ Set.Icc (1 : ℝ) 2
+  (∀ i, d i i = 0) ∧ (∀ i j, d i j = d j i) ∧ ∀ i j, i ≠ j → d i j ∈ Set.Icc (1 : ℝ) 2
 
-/-- The triangle inequality carries no information on narrow metrics: the distance of any one pair
-may be reassigned to any value between `1` and `2`. -/
-theorem isNarrow_update {d d' : Dist n} (hd : IsNarrow d) (a b : Fin n) (hab : a ≠ b)
-    (r : ℝ) (hr : r ∈ Set.Icc (1 : ℝ) 2) (h : d' a b = r) (h' : d' b a = r)
-    (hother : ∀ i j, (i, j) ≠ (a, b) → (i, j) ≠ (b, a) → d' i j = d i j) : IsNarrow d' := by
-  sorry
+/-- Any narrow distance function is automatically a metric. -/
+theorem IsNarrow.isMetric {d : Dist n} (hd : IsNarrow d) : IsMetric d where
+  self := hd.1
+  pos i j hij := by linarith [(hd.2.2 i j hij).1]
+  symm := hd.2.1
+  triangle i j l := by
+    by_cases hil : i = l
+    · subst hil; rw [hd.1]
+      by_cases hij : i = j
+      · subst hij; rw [hd.1]; linarith
+      · have h1 := (hd.2.2 i j hij).1
+        have h2 := (hd.2.2 j i (Ne.symm hij)).1
+        linarith
+    · by_cases hij : i = j
+      · subst hij; rw [hd.1, zero_add]
+      · by_cases hjl : j = l
+        · subst hjl; rw [hd.1, add_zero]
+        · have h1 := (hd.2.2 i l hil).2
+          have h2 := (hd.2.2 i j hij).1
+          have h3 := (hd.2.2 j l hjl).1
+          linarith
 
 /-- Any correct algorithm queries every pair on some metric, when `k` is nontrivial. -/
 theorem worst_case_queries {k : ℕ} (hk : 1 ≤ k) (hn : k + 2 ≤ n) (A : Algorithm n)
@@ -163,6 +182,12 @@ noncomputable def expectedQueries (P : Measure Ω) (X : Ω → Dist n) (A : Algo
 noncomputable def optimalExpectedQueries (P : Measure Ω) (X : Ω → Dist n) (k : ℕ) : ℝ≥0∞ :=
   ⨅ (A : Algorithm n) (_ : ∀ᵐ ω ∂P, A.CorrectOn k (X ω)), expectedQueries P X A
 
+/-- The least expected number of queries of an algorithm that is correct on every metric (not just
+almost surely under the prior), so it must also certify its answer via the triangle inequality. -/
+noncomputable def optimalUniversalExpectedQueries (P : Measure Ω) (X : Ω → Dist n) (k : ℕ) :
+    ℝ≥0∞ :=
+  ⨅ (A : Algorithm n) (_ : ∀ d, IsMetric d → A.CorrectOn k d), expectedQueries P X A
+
 end Prior
 
 /-- `n` independent standard Gaussian points in `D` dimensions. -/
@@ -177,6 +202,15 @@ noncomputable def euclideanMetric {D : ℕ} (p : Fin n → Fin D → ℝ) : Dist
 and hence the answer, so exact Euclidean data needs only linearly many queries. -/
 theorem euclidean_queries_le (n D k : ℕ) (hk : k < n) :
     optimalExpectedQueries (gaussianPoints n D) euclideanMetric k ≤ ((n * (D + 1) : ℕ) : ℝ≥0∞) := by
+  sorry
+
+/-- **Question.** If the algorithm must be correct on every metric, not just Euclidean ones, then
+determining relative positions is not enough: it must also make queries certifying the `k` nearest
+neighbors via the triangle inequality. Do linearly many queries in expectation still suffice? -/
+theorem euclidean_universal_queries_isBigO (D k : ℕ) :
+    (fun n : ℕ =>
+      (optimalUniversalExpectedQueries (gaussianPoints n D) euclideanMetric k).toReal)
+      =O[atTop] fun n : ℕ => (n : ℝ) := by
   sorry
 
 /-- The length of the path from `i` to `j` through the given intermediate points. -/
