@@ -8,6 +8,7 @@ module
 public import EvenWrong.BoltonsQuestions.Basic
 public import EvenWrong.BoltonsQuestions.Combinatorics.PolyominoCover
 public import EvenWrong.BoltonsQuestions.Computability.HaltingDensity
+public import EvenWrong.BoltonsQuestions.Computability.MetricQueries
 public import EvenWrong.BoltonsQuestions.Computability.ProbEval
 public import EvenWrong.BoltonsQuestions.Demo
 public import EvenWrong.BoltonsQuestions.Games.BraessWithTolls
@@ -19,6 +20,7 @@ public import EvenWrong.BoltonsQuestions.Geometry.ContinuousY
 public import EvenWrong.BoltonsQuestions.Geometry.Rupert
 public import EvenWrong.BoltonsQuestions.Geometry.SatellitePacking
 public import EvenWrong.BoltonsQuestions.Geometry.SquarePacking
+public import EvenWrong.BoltonsQuestions.Probability.RandomMetric
 public import EvenWrong.BoltonsQuestions.Probability.SumsOfIID
 public import EvenWrong.BoltonsQuestions.Probability.VonNeumannCoin
 public import EvenWrong.Tactics.Attr
