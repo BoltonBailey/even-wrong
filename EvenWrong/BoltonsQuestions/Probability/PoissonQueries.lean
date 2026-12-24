@@ -60,15 +60,15 @@ open MeasureTheory ProbabilityTheory OracleSpec OracleComp
 open scoped ENNReal NNReal NNRat
 
 /-- The plane. -/
-abbrev E := EuclideanSpace ℝ (Fin 2)
+local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 
 /-- Embed a rational point into the plane. -/
-noncomputable def toE (v : Fin 2 → ℚ) : E :=
+noncomputable def toPlane (v : Fin 2 → ℚ) : ℝ² :=
   WithLp.toLp 2 fun i => (v i : ℝ)
 
 /-- A convex polygon with rational vertices. -/
-noncomputable def polygon (vertices : Finset (Fin 2 → ℚ)) : Set E :=
-  convexHull ℝ (toE '' (vertices : Set (Fin 2 → ℚ)))
+noncomputable def polygon (vertices : Finset (Fin 2 → ℚ)) : Set ℝ² :=
+  convexHull ℝ (toPlane '' (vertices : Set (Fin 2 → ℚ)))
 
 /-! ## Sampling oracles -/
 
@@ -113,7 +113,7 @@ noncomputable def ennrealToNNRat (x : ℝ≥0∞) : ℚ≥0 :=
 /-- A region of the plane with a known count of points. -/
 structure Cell where
   /-- The region. -/
-  region : Set E
+  region : Set ℝ²
   /-- The number of points in the region. -/
   count : ℕ
 
@@ -121,13 +121,13 @@ structure Cell where
 abbrev State := List Cell
 
 /-- Split a cell along the query `Q`: the new cells and the count falling inside `Q`. -/
-noncomputable def splitCell (Q : Set E) (c : Cell) : OracleComp sampleSpec (List Cell × ℕ) := do
+noncomputable def splitCell (Q : Set ℝ²) (c : Cell) : OracleComp sampleSpec (List Cell × ℕ) := do
   let p := realToRat (volume.real (c.region ∩ Q) / volume.real c.region)
   let k ← liftComp (sampleBinomial c.count p) sampleSpec
   pure ([⟨c.region ∩ Q, k⟩, ⟨c.region \ Q, c.count - k⟩], k)
 
 /-- Split every cell along the query `Q`: the new cells and the count falling inside `Q`. -/
-noncomputable def splitAll (Q : Set E) : State → OracleComp sampleSpec (State × ℕ)
+noncomputable def splitAll (Q : Set ℝ²) : State → OracleComp sampleSpec (State × ℕ)
   | [] => pure ([], 0)
   | c :: cs => do
     let a ← splitCell Q c
@@ -135,11 +135,11 @@ noncomputable def splitAll (Q : Set E) : State → OracleComp sampleSpec (State 
     pure (a.1 ++ b.1, a.2 + b.2)
 
 /-- The part of the query `Q` outside of the regions queried so far. -/
-def outside (Q : Set E) (σ : State) : Set E :=
+def outside (Q : Set ℝ²) (σ : State) : Set ℝ² :=
   Q \ ⋃ c ∈ σ, c.region
 
 /-- Answer a query in a process of rational intensity `rate`, returning the count inside `Q`. -/
-noncomputable def query (rate : ℚ≥0) (Q : Set E) : StateT State (OracleComp sampleSpec) ℕ := do
+noncomputable def query (rate : ℚ≥0) (Q : Set ℝ²) : StateT State (OracleComp sampleSpec) ℕ := do
   let σ ← get
   let a ← splitAll Q σ
   let k : ℕ ← liftComp (poissonSpec.query (rate * ennrealToNNRat (volume (outside Q σ))) :
@@ -148,19 +148,19 @@ noncomputable def query (rate : ℚ≥0) (Q : Set E) : StateT State (OracleComp 
   pure (a.2 + k)
 
 /-- Answer a list of queries in turn, starting from the empty state. -/
-noncomputable def run (rate : ℚ≥0) (Qs : List (Set E)) : OracleComp sampleSpec (List ℕ) :=
+noncomputable def run (rate : ℚ≥0) (Qs : List (Set ℝ²)) : OracleComp sampleSpec (List ℕ) :=
   (Qs.mapM (query rate)).run' []
 
 /-! ## Correctness -/
 
 /-- `N` gives the counts of a Poisson process of intensity `rate` on sets of finite area. -/
-structure IsPoissonCounts {Ω : Type*} [MeasurableSpace Ω] (rate : ℝ≥0) (N : Set E → Ω → ℕ)
+structure IsPoissonCounts {Ω : Type*} [MeasurableSpace Ω] (rate : ℝ≥0) (N : Set ℝ² → Ω → ℕ)
     (P : Measure Ω) : Prop where
   /-- Counts are Poisson with mean proportional to area. -/
   map_eq : ∀ A, MeasurableSet A → volume A ≠ ∞ →
     P.map (N A) = poissonMeasure (rate * (volume A).toNNReal)
   /-- The counts in disjoint regions are independent. -/
-  iIndepFun : ∀ {ι : Type} [Fintype ι] (A : ι → Set E), (∀ i, MeasurableSet (A i)) →
+  iIndepFun : ∀ {ι : Type} [Fintype ι] (A : ι → Set ℝ²), (∀ i, MeasurableSet (A i)) →
     (∀ i, volume (A i) ≠ ∞) → Pairwise (fun i j => Disjoint (A i) (A j)) →
     iIndepFun (fun i => N (A i)) P
   /-- Counts add up over disjoint regions. -/
@@ -169,7 +169,7 @@ structure IsPoissonCounts {Ω : Type*} [MeasurableSpace Ω] (rate : ℝ≥0) (N 
 
 /-- **Correctness.** The structure's answers to any list of rational polygons have the same joint
 law as the counts of a true Poisson process. -/
-theorem probOutput_run_eq {Ω : Type*} [MeasurableSpace Ω] {rate : ℚ≥0} {N : Set E → Ω → ℕ}
+theorem probOutput_run_eq {Ω : Type*} [MeasurableSpace Ω] {rate : ℚ≥0} {N : Set ℝ² → Ω → ℕ}
     {P : Measure Ω} [IsProbabilityMeasure P] (hN : IsPoissonCounts (rate : ℝ≥0) N P)
     (qs : List (Finset (Fin 2 → ℚ))) (l : List ℕ) :
     Pr{let z ← run rate (qs.map polygon)}[z = l] =
@@ -179,13 +179,13 @@ theorem probOutput_run_eq {Ω : Type*} [MeasurableSpace Ω] {rate : ℚ≥0} {N 
 /-! ## Cost of the structure -/
 
 /-- The regions held by the structure, which do not depend on the random counts. -/
-def regionsAfter : List (Set E) → List (Set E) → List (Set E)
+def regionsAfter : List (Set ℝ²) → List (Set ℝ²) → List (Set ℝ²)
   | [], rs => rs
   | Q :: Qs, rs =>
     regionsAfter Qs ((Q \ ⋃ r ∈ rs, r) :: rs.flatMap fun r => [r ∩ Q, r \ Q])
 
 /-- The regions of positive area held after answering `qs`. -/
-noncomputable def positiveCells (qs : List (Finset (Fin 2 → ℚ))) : List (Set E) :=
+noncomputable def positiveCells (qs : List (Finset (Fin 2 → ℚ))) : List (Set ℝ²) :=
   open Classical in ((regionsAfter (qs.map polygon) []).filter fun r => 0 < volume r).dedup
 
 /-- The regions are those of the structure's final state, whatever counts were sampled. -/
