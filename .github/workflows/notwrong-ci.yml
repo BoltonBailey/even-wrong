@@ -1,30 +1,23 @@
 name: NotWrong CI
 
 # Enforces the invariants for the AI-maintained `NotWrong` library described in
-# the README. Only runs on PRs that touch `NotWrong/`, `EvenWrong/Tactics/`,
-# build config, or CI scripts, and caches `.lake/build` across runs so unchanged
-# modules are not recompiled from scratch.
+# the README. Always runs on PRs so the required `Build & guard NotWrong` check
+# always reports a status, but skips the heavy Lean build on PRs that don't
+# touch `NotWrong/`, `EvenWrong/Tactics/`, build config, or CI scripts.
+# Only pushes to `master` write caches so PR runs never evict `master` caches
+# from the 10 GB GitHub Actions cache budget.
 
 on:
   push:
     branches:
       - master
   pull_request:
-    paths:
-      - 'NotWrong/**'
-      - 'NotWrong.lean'
-      - 'EvenWrong/Tactics/**'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
-      - 'scripts/**'
-      - 'comparator/**'
-      - '.github/workflows/notwrong-ci.yml'
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Let `master` pushes finish saving the build cache that later runs start from.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 permissions:
   contents: read
@@ -35,27 +28,100 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-
-      - name: Cache .lake/build
-        uses: actions/cache@v4
         with:
-          path: .lake/build
-          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('NotWrong/**', 'NotWrong.lean', 'EvenWrong/Tactics/**') }}
-          restore-keys: |
-            lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+          fetch-depth: 0
 
-      - name: Build EvenWrong + NotWrong
+      - name: Check if NotWrong build is needed
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run_build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git rev-parse --verify "origin/${{ github.base_ref }}" >/dev/null 2>&1 || \
+            git fetch --no-tags origin "${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          echo "Changed files:"
+          echo "$changed"
+          if echo "$changed" | grep -Eq '^(NotWrong/|NotWrong\.lean$|EvenWrong/Tactics/|lakefile\.toml$|lake-manifest\.json$|lean-toolchain$|scripts/|comparator/|\.github/workflows/notwrong-ci\.yml$)'; then
+            echo "run_build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_build=false" >> "$GITHUB_OUTPUT"
+            echo "No NotWrong-related files changed; skipping full NotWrong build."
+          fi
+
+      - name: Restore dependency cache
+        if: steps.filter.outputs.run_build == 'true'
+        id: deps-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/packages
+            !.lake/packages/mathlib/.lake/build
+            !.lake/packages/**/*.setup.json
+          key: lake-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lake-deps-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Restore build cache
+        if: steps.filter.outputs.run_build == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build
+            !.lake/build/**/*.setup.json
+          key: lake-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Set up Lean
+        if: steps.filter.outputs.run_build == 'true'
         uses: leanprover/lean-action@v1
         with:
-          # EvenWrong intentionally contains `sorry`, so don't fail on warnings.
-          build-args: "EvenWrong NotWrong"
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+
+      - name: Get Mathlib cache
+        if: steps.filter.outputs.run_build == 'true'
+        run: lake exe cache get
+
+      - name: Build EvenWrong + NotWrong
+        if: steps.filter.outputs.run_build == 'true'
+        run: lake build EvenWrong NotWrong
 
       - name: NotWrong must be sorry-free
+        if: steps.filter.outputs.run_build == 'true'
         run: python3 scripts/check_no_sorry.py
 
       - name: Report golf metric for NotWrong
+        if: steps.filter.outputs.run_build == 'true'
         run: |
           echo "NotWrong golf metric: $(python3 scripts/golf_metric.py)"
+
+      # Only `master` writes caches so PR builds do not evict `master` caches
+      # from the 10 GB repository cache budget.
+      - name: Save dependency cache
+        if: steps.filter.outputs.run_build == 'true' && github.ref == 'refs/heads/master' && steps.deps-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/packages
+            !.lake/packages/mathlib/.lake/build
+            !.lake/packages/**/*.setup.json
+          key: lake-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Save build cache
+        if: steps.filter.outputs.run_build == 'true' && github.ref == 'refs/heads/master'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/build
+            !.lake/build/**/*.setup.json
+          key: lake-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}
 
   # comparator:
   #   name: Count proven challenges (authoritative gate)
