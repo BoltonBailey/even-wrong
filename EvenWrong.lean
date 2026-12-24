@@ -7,6 +7,7 @@ module
 
 public import EvenWrong.BoltonsQuestions.Basic
 public import EvenWrong.BoltonsQuestions.Combinatorics.PolyominoCover
+public import EvenWrong.BoltonsQuestions.Combinatorics.StableMarriage
 public import EvenWrong.BoltonsQuestions.Computability.HaltingDensity
 public import EvenWrong.BoltonsQuestions.Computability.MetricQueries
 public import EvenWrong.BoltonsQuestions.Computability.ProbEval
