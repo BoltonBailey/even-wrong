@@ -32,3 +32,4 @@ public import EvenWrong.Tactics.Languages
 public import EvenWrong.Tactics.SetDecisionProcedure
 public import EvenWrong.Tactics.Tactic
 public import EvenWrong.Tactics.Undecidable
+public import EvenWrong.ToMathlib.DirectAffineIsometryEquiv
