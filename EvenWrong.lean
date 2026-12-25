@@ -13,6 +13,7 @@ public import EvenWrong.BoltonsQuestions.Computability.MetricQueries
 public import EvenWrong.BoltonsQuestions.Computability.ProbEval
 public import EvenWrong.BoltonsQuestions.Demo
 public import EvenWrong.BoltonsQuestions.Games.BraessWithTolls
+public import EvenWrong.BoltonsQuestions.Games.MazeGame
 public import EvenWrong.BoltonsQuestions.Games.Minesweeper
 public import EvenWrong.BoltonsQuestions.Games.ProblemFourteen
 public import EvenWrong.BoltonsQuestions.Games.StrategicSettings
