@@ -32,10 +32,10 @@ This file asks some questions about the equilibrium of such maze games.
 
 namespace MazeGame
 
-open Filter Topology
+open Filter Asymptotics
 open scoped ENNReal
 
-variable {V O O' : Type*}
+variable {V O : Type*}
 
 /-- A maze on `G`: a subgraph with a source and a sink connected in the subgraph. -/
 structure Maze (G : SimpleGraph V) where
@@ -97,118 +97,19 @@ noncomputable def mixedTime {G : SimpleGraph V} (view : View G O) (μ : PMF (Maz
     (nav : Navigator V O) : ℝ≥0∞ :=
   ∑' M, μ M * expectedTime view M nav
 
-/-- The best expected solving time that Player 1 can guarantee. -/
-noncomputable def lowerValue (G : SimpleGraph V) (view : View G O) : ℝ≥0∞ :=
-  ⨆ μ : PMF (Maze G), ⨅ nav : Navigator V O, mixedTime view μ nav
-
 /-- The best expected solving time that Player 2 can guarantee. -/
 noncomputable def value (G : SimpleGraph V) (view : View G O) : ℝ≥0∞ :=
   ⨅ nav : Navigator V O, ⨆ μ : PMF (Maze G), mixedTime view μ nav
-
-/-- Neither player gains by deviating unilaterally. -/
-def IsEquilibrium {G : SimpleGraph V} (view : View G O) (μ : PMF (Maze G))
-    (nav : Navigator V O) : Prop :=
-  (∀ ν, mixedTime view ν nav ≤ mixedTime view μ nav) ∧
-    ∀ nav', mixedTime view μ nav ≤ mixedTime view μ nav'
-
-/-- The game has a value. -/
-theorem lowerValue_eq_value [Finite V] (G : SimpleGraph V) :
-    lowerValue G (incidentView G) = value G (incidentView G) := by
-  sorry
-
-/-- The game has an equilibrium, in which each player has an optimal strategy. -/
-theorem exists_isEquilibrium [Finite V] [Nonempty V] (G : SimpleGraph V) :
-    ∃ μ nav, IsEquilibrium (incidentView G) μ nav := by
-  sorry
-
-/-- Depth-first search traverses each edge of a spanning tree at most twice. -/
-theorem value_le_card [Fintype V] [Nonempty V] (G : SimpleGraph V) :
-    value G (incidentView G) ≤ 2 * (Fintype.card V - 1 : ℕ) := by
-  sorry
-
-/-- More edges give Player 1 more mazes. -/
-theorem value_mono {G G' : SimpleGraph V} (h : G ≤ G') :
-    value G (incidentView G) ≤ value G' (incidentView G') := by
-  sorry
-
-/-- Extra information cannot hurt the navigator: if the observations of `view'` can be recovered
-from the current node and the observations of `view`, then `view` is at least as good. -/
-theorem value_le_of_refines (G : SimpleGraph V) (view : View G O) (view' : View G O')
-    (f : V → O → O') (hf : ∀ M v, view' M v = f v (view M v)) :
-    value G view ≤ value G view' := by
-  sorry
-
-/-! ## Challenges: grids -/
 
 /-- The `n × n` grid graph. -/
 abbrev grid (n : ℕ) : SimpleGraph (Fin n × Fin n) :=
   SimpleGraph.boxProd (SimpleGraph.pathGraph n) (SimpleGraph.pathGraph n)
 
-/-- The graph joining the cells of each row. -/
-def rowGraph (n : ℕ) : SimpleGraph (Fin n × Fin n) where
-  Adj a b := a ≠ b ∧ a.1 = b.1
-  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
-  loopless := ⟨fun _ h => h.1 rfl⟩
-
-/-- The graph joining the cells of each column. -/
-def columnGraph (n : ℕ) : SimpleGraph (Fin n × Fin n) where
-  Adj a b := a ≠ b ∧ a.2 = b.2
-  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
-  loopless := ⟨fun _ h => h.1 rfl⟩
-
-/-- A cell is visible from another when a straight open hall joins them. -/
-def Visible {n : ℕ} (H : SimpleGraph (Fin n × Fin n)) (v u : Fin n × Fin n) : Prop :=
-  (H ⊓ rowGraph n).Reachable v u ∨ (H ⊓ columnGraph n).Reachable v u
-
-/-- The navigator sees straight down each hall, and the passages from each cell seen. -/
-def hallView (n : ℕ) : View (grid n) (Set ((Fin n × Fin n) × (Fin n × Fin n))) :=
-  fun M v => {e | Visible M.graph v e.1 ∧ M.graph.Adj e.1 e.2}
-
-/-- Seeing down halls is at least as good as seeing the incident passages. -/
-theorem value_hallView_le (n : ℕ) : value (grid n) (hallView n) ≤ value (grid n) (incidentView _) :=
-  value_le_of_refines _ _ _ (fun v s => {u | (v, u) ∈ s}) fun M v => by
-    ext u
-    simp [hallView, incidentView, Visible]
-
-/-- What is the least exponent such that the value of the n by n grid grows at most like `n` to
-that power?
-
-I claim informally that it is at least 1 (since the navigator must traverse at least a linear
-number of cells in the worst case) and at most 2 (since the depth-first search traverses each edge
-of a spanning tree at most twice).
--/
-noncomputable def gridExponent {O : ℕ → Type*} (view : ∀ n, View (grid n) (O n)) : ℝ :=
-  sInf {α : ℝ | (fun n : ℕ => (value (grid n) (view n)).toReal) =O[atTop] fun n : ℕ => (n : ℝ) ^ α}
-
-/-- The exponent for the incident view is at least `1`. -/
-theorem one_le_gridExponent_incidentView : 1 ≤ gridExponent fun n => incidentView (grid n) := by
+/-- The value of the `n × n` grid is of order `n ^ 2`. The navigator can search depth first, and the
+sink could be anywhere, since the navigator does not see it until reaching it. -/
+theorem value_grid_isTheta :
+    (fun n : ℕ => (value (grid n) (incidentView (grid n))).toReal) =Θ[atTop]
+      fun n : ℕ => (n : ℝ) ^ 2 := by
   sorry
-
-/-- The exponent for the incident view is at most `2`. -/
-theorem gridExponent_incidentView_le_two : gridExponent (fun n => incidentView (grid n)) ≤ 2 := by
-  sorry
-
-/-- **Question.** Is the exponent for the incident view below `3/2`?
-
-(This is a proxy for question about what exactly the true exponent is.)
--/
-theorem gridExponent_incidentView_eq_two : gridExponent (fun n => incidentView (grid n)) ≤ 3/2 := by
-  sorry
-
-/-- The exponent for the hall view is at least `1`. -/
-theorem one_le_gridExponent_hallView : 1 ≤ gridExponent hallView := by
-  sorry
-
-/-- The exponent for the hall view is at most `2`, since seeing down halls only helps. -/
-theorem gridExponent_hallView_le_two : gridExponent hallView ≤ 2 := by
-  sorry
-
-/-- **Question.** Is the exponent for the hall view below `3/2`?
-
-(This is a proxy for question about what exactly the true exponent is.)
--/
-theorem gridExponent_hallView_eq_two : gridExponent hallView ≤ 3/2 := by
-  sorry
-
 
 end MazeGame
