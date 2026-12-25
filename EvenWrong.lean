@@ -18,6 +18,7 @@ public import EvenWrong.BoltonsQuestions.Games.ProblemFourteen
 public import EvenWrong.BoltonsQuestions.Games.StrategicSettings
 public import EvenWrong.BoltonsQuestions.Games.TournamentGame.Basic
 public import EvenWrong.BoltonsQuestions.Geometry.ContinuousY
+public import EvenWrong.BoltonsQuestions.Geometry.PlaneRegion
 public import EvenWrong.BoltonsQuestions.Geometry.Rupert
 public import EvenWrong.BoltonsQuestions.Geometry.SatellitePacking
 public import EvenWrong.BoltonsQuestions.Geometry.SquarePacking
